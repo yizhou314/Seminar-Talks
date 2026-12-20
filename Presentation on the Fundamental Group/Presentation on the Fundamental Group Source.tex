@@ -1,0 +1,676 @@
+\documentclass{article}
+
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{fullpage}
+\usepackage{cancel}
+\usepackage{parskip}
+\usepackage{tikz-cd}
+\usepackage{comment}
+
+\usepackage{tikz}
+\usetikzlibrary{matrix,patterns,arrows.meta,decorations.markings}
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{mathtools}
+\usepackage{extarrows}
+\usepackage[new]{old-arrows}
+\usepackage[mathscr]{euscript}
+\usepackage{ stmaryrd }
+\usepackage{tabularx}
+\usepackage{mathrsfs}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{graphicx}
+
+
+
+\makeatletter
+\newcommand{\listintertext}{\@ifstar\listintertext@\listintertext@@}
+\newcommand{\listintertext@}[1]{% \listintertext^*{#1}
+  \hspace^*{-\@totalleftmargin}#1}
+\newcommand{\listintertext@@}[1]{% \listintertext{#1}
+  \hspace{-\leftmargin}#1}
+\makeatother
+
+\newcommand{\rightarrowdbl}{\rightarrow\mathrel{\mkern-14mu}\rightarrow}
+
+\newcommand{\xrightarrowdbl}[2][]{%
+  \xrightarrow[#1]{#2}\mathrel{\mkern-14mu}\rightarrow
+}
+\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Ob}{Ob}
+\DeclareMathOperator{\Mor}{Mor}
+\DeclareMathOperator{\N}{\mathbb{N}}
+\DeclareMathOperator{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\R}{\mathbb{R}}
+\DeclareMathOperator{\C}{\mathbb{C}}
+\DeclareMathOperator{\Hom}{\text{Hom}}
+\DeclareMathOperator{\colim}{\text{colim}}
+\DeclareMathOperator{\coker}{\text{coker}}
+\DeclareMathOperator{\End}{\text{End}}
+\DeclareMathOperator{\Gal}{\text{Gal}}
+\DeclareMathOperator{\Id}{\text{Id}}
+
+
+
+\title{UWO Math 9021A: Topology Presentation on the Fundamental Group}
+\author{Yi Zhou}
+\date{November 2021}
+
+
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{proposition}{Proposition}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\theoremstyle{remark}
+\newtheorem*{claim}{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\newpage
+
+\section{Why do we care about the fundamental group?}
+A basic problem in topology is to determine whether two topological spaces are homeomorphic or not. If they are, it suffices to just construct a bijective continuous map with a continuous inverse. However, if they aren't homeomorphic, it is significantly more difficult as we must show that such a map does not exist. In particular, the general strategy is to show that some topological property which holds for one space but not for the other space, then we are done, as the spaces cannot be homeomorphic. 
+
+However, of the conditions we've done so far, ie compactness, connectedness, path connectedness, metrization etc, it doesn't get us very far. Indeed, $\R^2$ is not homeomorphic with $\R^3$ yet these properties are insufficient to distinguish between them. The same issue comes when we compare the 2-sphere $S^2$, the torus $T$ (surface of a donut), and the double torus $T\#T$ (surface of a two-holed donut). 
+
+This is why we are interested in the Fundamental Group, which allows us to solve this problem for a wider class of topological spaces, and these notes will define what they are, as well as see some of the basic properties.
+
+
+
+
+
+\section{Preliminaries}
+The purpose of these notes would be to define the fundamental group as well as prove some basic properties about it. Here are some preliminaries before we can actually define what they are.
+\subsection{Definition of groups}
+\begin{definition}[Group]
+Recall that a group $(G,\ast)$ is a set $G$ with a binary operation $\ast$ such that for any $a,b,c \in G$ the following hold:
+\begin{enumerate}
+\item[Associativity]{$(ab)c=a(bc)$.}
+\item[Identity]{$\exists e \in G$ such that $ea=ae=a$.}
+\item[Inverse]{$\exists a^{-1}$ such that $aa^{-1}=a^{-1}a=e$.}
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Group Homomorphism]
+If $G,H$ are groups, then a group homomorphism $f: G \rightarrow H$ is a map such that $\forall x,y \in G$, we have $f(xy)=f(x)f(y)$. A bijective group homomorphism is called an isomorphism.
+\end{definition}
+
+\begin{remark}
+For the purposes of these notes, we shall let $X$ and $Y$ be topological spaces.
+\end{remark}
+
+
+
+\subsection{Paths and Loops}
+\begin{definition}[Path]
+Recall the definition of a path: Let $X$ be a topological space. Then a path in $X$ is a continuous function $\gamma : [0,1] \rightarrow X$ from $x$ to $y$, $x,y \in X$ such that $\gamma(0)=x, \gamma(1)=y$.
+\end{definition}
+
+\begin{definition}[Loop]
+A loop in a space $X$ is a path $\gamma:[0,1] \rightarrow X$ with the additional condition that $\gamma(0)=\gamma(1)$.
+\end{definition}
+
+
+
+\subsection{Homotopy of maps}
+\begin{definition}[Homotopy]
+If $f,g: X \rightarrow Y$ are continuous maps, then $f$ is homotopic to $g$ if there exists a continuous map $F: X \times [0,1] \rightarrow Y$ such that \[F(x,0) = f(x) \ \ \ \ \ \text{and} \ \ \ \ \ F(x,1) = g(x)\] for each $x \in X$. In particular, $F$ is called a homotopy between $f$ and $g$, and we write $f \simeq g$.
+\end{definition}
+
+Intuitively, two continuous functions are homotopic if one can be "continuously deformed" into the other. 
+
+\begin{remark}
+If $f$ is homotopic with the constant map, then $f$ is called nullhomotopic.
+\end{remark}
+
+
+
+	\subsubsection{Path homotopy}
+	\begin{definition}[Path Homotopy]
+	A special case of homotopy is if $f,g$ are paths in $X$. In particular, if $f,g:[0,1] \rightarrow X$ are two paths in $X$, then they are path
+	homotopic if $f(0)=g(0)=x_0$ and $f(1)=g(1)=x_1$ and if there exists a continuous map $F: [0,1] \times [0,1] \rightarrow X$ such that 
+	\begin{align*}
+	F(s,0)&=f(s) \\
+	F(s,1)&=g(s) \\
+	F(0,t)&=x_0 \\ 
+	F(1,t)&=x_1
+	\end{align*}
+	$F$ is called a path homotopy between $f$ and $g$, and we will write $f \simeq_p g$ to differentiate it from a standard homotopy.
+	\end{definition}
+	Consider the following image:
+\begin{center}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth]
+  \draw[->] (0,0) -- (2.4,0) node[below] {$s$};
+  \draw[->] (0,0) -- (0,2.4) node[left] {$t$};
+  \draw (0,0) rectangle (2,2);
+  \foreach \y in {0.5,1,1.5} \draw[dashed] (0,\y) -- (2,\y);
+  \node[below] at (0,0) {$0$}; \node[below] at (2,0) {$1$}; \node[left] at (0,2) {$1$};
+  \draw[->, thick] (2.5,1) to[bend left=20] node[above] {$F$} (4.3,1);
+  \draw (4.4,-0.6) to[out=80,in=200] (6,2.4) to[out=20,in=160] (8.4,2.1)
+        to[out=-20,in=90] (9,0.6) to[out=-90,in=10] (7,-0.9) to[out=190,in=-100] (4.4,-0.6);
+  \node at (8.7,-0.6) {$X$};
+  \coordinate (a) at (5,0.6); \coordinate (b) at (8.2,0.9);
+  \draw[thick] (a) to[out=-40,in=-150] node[below] {$f$} (b);
+  \draw[dashed] (a) to[out=-5,in=-170] (b);
+  \draw[dashed] (a) to[out=30,in=170] (b);
+  \draw[thick] (a) to[out=65,in=140] node[above] {$g$} (b);
+  \fill (a) circle (1.5pt) node[left] {$x_0$};
+  \fill (b) circle (1.5pt) node[right] {$x_1$};
+\end{tikzpicture}
+\caption{A path homotopy $F$ between $f$ and $g$. Adapted from Munkres \cite{munkres}, Fig.~\S51.1.}
+\end{figure}
+\end{center}
+
+
+
+\subsection{Homotopy and path homotopy form an equivalence relation}
+\begin{lemma}
+The relations $\simeq$ and $\simeq_p$ are equivalence relations. If $f$ is a path, we shall denote its path homotopy equivalence class by $[f]$.
+\end{lemma}
+\begin{proof}
+ Let $f,g,h: X \rightarrow Y$. 
+\begin{enumerate}
+\item[Reflexivity]{Clearly $f \simeq f$, as we can just take the map $F(x,t) = f(x)$ to be the required homotopy. If $f$ is a path of $X$, then $F$ is also a path homotopy so both $\simeq$ and $\simeq_p$ are reflexive.}
+\item[Symmetry]{If $f \simeq g$, we show that $g \simeq f$. Indeed, if $F$ is a homotopy between $f$ and $g$, then take $G(x,t)=F(x,1-t)$ to be the homotopy between $g$ and $f$, and if $F$ is a path homotopy, between $f$ and $g$, then $G$ is also a path homotopy, so we have that $\simeq$ and $\simeq_p$ both satisfy symmetry.}
+\item[Transitivity]{Suppose that $f \simeq g$ and $g \simeq h$ with homotopy $F$ between $f$ and $g$ and homotopy $G$ between $g$ and $h$. Take $H: X \times [0,1] \rightarrow Y$ by \[H(x,t) = \begin{cases} F(x,2t) & t \in [0,\frac{1}{2}] \\ G(x, 2t-1) & t \in [\frac{1}{2},1] \end{cases}\]
+Then $H$ is well defined as if $t=\frac{1}{2}$, we have that $F(x,2t) = g(x) = G(x,2t-1)$. As $H$ is continuous on the two closed subsets $X \times [0, \frac{1}{2}]$ and $X \times [\frac{1}{2},1]$ of $X \times [0,1]$, it is continuous on $X \times [0,1]$ by the pasting lemma (Theorem 18.3 in \cite{munkres}, essentially states that if $X=A \cup B$ with $A,B \subset X$ closed with $f: A \rightarrow Y$ and $g: B \rightarrow Y$ continuous such that $f(x)=g(x)$ $\forall x \in A \cap B$, then $f$ and $g$ combine to give a continuous function $h: X \rightarrow Y$ defined by $h\mid_A = f$ and $h \mid_B=g$), and this $H$ shows that $f \simeq h$. This same argument also works for if $F$ and $G$ are path homotopies.}
+\end{enumerate}
+We therefore conclude that $\simeq$ and $\simeq_p$ are both equivalence relations.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth]
+  % left: domain of H, compressed copies of F (bottom) and G (top)
+  \draw[->] (0,0) -- (1.9,0) node[below] {$s$};
+  \draw[->] (0,0) -- (0,2.4) node[left] {$t$};
+  \fill[pattern=north east lines] (0,0) rectangle (1.5,1);
+  \draw (0,0) rectangle (1.5,2); \draw (0,1) -- (1.5,1);
+  \draw[dashed] (0,0.5) -- (1.5,0.5);
+  \draw[dashed] (0,1.5) -- (1.5,1.5);
+  \node[left] at (0,1) {$\tfrac12$};
+  % middle: the homotopies F and G on full squares
+  \fill[pattern=north east lines] (3.2,-1.2) rectangle (4.7,0.3);
+  \draw (3.2,-1.2) rectangle (4.7,0.3);
+  \draw[dashed] (3.2,-0.45) -- (4.7,-0.45);
+  \draw (3.2,1.7) rectangle (4.7,3.2);
+  \draw[dashed] (3.2,2.45) -- (4.7,2.45);
+  % arrows from halves to squares
+  \draw[->] (1.6,1.5) to[out=20,in=180] (3.1,2.45);
+  \draw[->] (1.6,0.5) to[out=-20,in=180] (3.1,-0.45);
+  % space X
+  \draw (6.2,-0.6) to[out=80,in=200] (7.6,2.4) to[out=20,in=160] (9.9,2.1)
+        to[out=-20,in=90] (10.5,0.6) to[out=-90,in=10] (8.6,-0.9) to[out=190,in=-100] (6.2,-0.6);
+  \node at (10.2,-0.6) {$X$};
+  % arrows from squares to X
+  \draw[->, thick] (4.8,2.45) to[out=0,in=150] node[above] {$G$} (7.4,1.7);
+  \draw[->, thick] (4.8,-0.45) to[out=0,in=-150] node[above] {$F$} (7.2,0.0);
+  % paths in X
+  \coordinate (a) at (6.7,0.7); \coordinate (b) at (9.8,0.9);
+  \fill[pattern=north east lines] (a) to[out=-55,in=-135] (b) to[out=-170,in=-5] (a);
+  \draw[dashed] (a) to[out=40,in=155] (b);
+  \draw[dashed] (a) to[out=-30,in=-152] (b);
+  \draw[thick] (a) to[out=-55,in=-135] node[below] {$f$} (b);
+  \draw[thick] (a) to[out=-5,in=-170] node[pos=0.55, above] {$g$} (b);
+  \draw[thick] (a) to[out=65,in=140] node[above] {$h$} (b);
+  \fill (a) circle (1.5pt) node[left] {$x_0$};
+  \fill (b) circle (1.5pt) node[right] {$x_1$};
+\end{tikzpicture}
+\caption{Transitivity, the homotopy $H$ from $f$ to $h$. Adapted from Munkres \cite{munkres}, Fig.~51.2}
+\label{fig:transitivity}
+\end{figure}
+\end{proof}
+
+
+
+\subsection{Example: The straight line homotopy}
+Given $f,g$ two maps of a space into $\R^2$, we can see that $f$ and $g$ are homotopic and a homotopy would be the map 
+\[F(x,t) = (1-t)f(x)+t\,g(x)\]
+This is called the straight line homotopy, as we are moving $f$ to $g$ via straight line segments joining them. This also works for path homotopy.
+In general, if $A$ is any convex subspace of $\R^n$, then any two paths $f,g \in A$ with the same initial and final points are path homotopic.
+
+
+
+\subsection{Product of maps}
+\begin{definition}[Product of paths]
+If $f$ is a path in $X$ from $x_0$ to $x_1$ and $g$ is a path in $X$ from $x_1$ to $x_2$, we can define the product $f \ast g$ of $f$ and $g$ to be the path $h$ given by \[h(t) = \begin{cases} f(2t) & t \in [0,\frac{1}{2}] \\ g(2t-1) & t \in [\frac{1}{2}, 1] \end{cases}\] 
+\end{definition}
+
+\begin{remark} 
+$h$ is well defined and continuous by the same argument as before, and is a path from $x_0$ to $x_2$.
+\end{remark}
+
+\begin{proposition}
+This product operation on paths induces a well defined operation on path homotopy classes, defined by \[[f] \ast [g] \coloneqq [f \ast g]\]
+\end{proposition}
+\begin{proof}
+If $F$ is a path homotopy between $f$ and $f_0$ and $G$ a path homotopy on $g$ and $g_0$, then define \[H(s,t) = \begin{cases} F(2s, t) & s \in [0,\frac{1}{2}] \\ G(2s-1,t) & s \in [\frac{1}{2}, 1] \end{cases}\]
+As $F(1,t) = x_1=G(0,t)$ for all $t$, the map $H$ is well defined and it is continuous by the pasting lemma. $H$ is the path homotopy between $f \ast g$ and $f_0 \ast g_0$.
+\end{proof}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth]
+  % left: domain of H, compressed copies of F (left half) and G (right half)
+  \draw[->] (0,0) -- (1.9,0) node[below] {$s$};
+  \draw[->] (0,0) -- (0,2.4) node[left] {$t$};
+  \fill[pattern=north east lines] (0.75,0) rectangle (1.5,1.5);
+  \draw (0,0) rectangle (1.5,1.5); \draw (0.75,0) -- (0.75,1.5);
+  \draw[dashed] (0,0.5) -- (1.5,0.5); \draw[dashed] (0,1) -- (1.5,1);
+  \node[below] at (0.75,0) {$\tfrac12$};
+  % middle: the homotopies F and G on full squares
+  \draw (3.2,1.6) rectangle (4.7,3.1);
+  \draw[dashed] (3.2,2.1) -- (4.7,2.1); \draw[dashed] (3.2,2.6) -- (4.7,2.6);
+  \fill[pattern=north east lines] (3.2,-1.3) rectangle (4.7,0.2);
+  \draw (3.2,-1.3) rectangle (4.7,0.2);
+  \draw[dashed] (3.2,-0.8) -- (4.7,-0.8); \draw[dashed] (3.2,-0.3) -- (4.7,-0.3);
+  % arrows from halves to squares
+  \draw[->] (0.375,1.6) to[out=80,in=180] (3.1,2.35);
+  \draw[->] (1.125,-0.3) to[out=-70,in=180] (3.1,-0.55);
+  % space X
+  \draw (6.1,0.4) to[out=90,in=200] (7.8,2.9) to[out=20,in=160] (10.6,2.7)
+        to[out=-20,in=90] (11.4,0.8) to[out=-90,in=10] (9,-1.3) to[out=190,in=-90] (6.1,0.4);
+  \node at (11.1,-0.8) {$X$};
+  % arrows from squares to X
+  \draw[->, thick] (4.8,2.35) to[out=0,in=150] node[above] {$F$} (7.3,1.9);
+  \draw[->, thick] (4.8,-0.55) to[out=0,in=-140] node[above] {$G$} (8.6,-0.3);
+  % paths in X
+  \coordinate (a) at (6.7,1.1); \coordinate (b) at (8.8,0.9); \coordinate (c) at (10.9,0.7);
+  \draw[thick] (a) to[out=60,in=120] node[above] {$f$} (b);
+  \draw[dashed] (a) to[out=25,in=155] (b);
+  \draw[dashed] (a) to[out=-10,in=-170] (b);
+  \draw[thick] (a) to[out=-45,in=-135] node[below] {$f_0$} (b);
+  \fill[pattern=north east lines] (b) to[out=65,in=115] (c) to[out=-115,in=-65] (b);
+  \draw[dashed] (b) to[out=20,in=160] (c);
+  \draw[dashed] (b) to[out=-20,in=-160] (c);
+  \draw[thick] (b) to[out=65,in=115] node[above] {$g$} (c);
+  \draw[thick] (b) to[out=-65,in=-115] node[below] {$g_0$} (c);
+  \fill (a) circle (1.5pt) node[left] {$x_0$};
+  \fill (b) circle (1.5pt) node[above=8pt] {$x_1$};
+  \fill (c) circle (1.5pt) node[right] {$x_2$};
+\end{tikzpicture}
+\caption{The path homotopy $H$ between $f \ast g$ and $f_0 \ast g_0$. Adapted from Munkres \cite{munkres}, Fig.~51.5.}
+\label{fig:product}
+\end{figure}
+
+\begin{proposition}
+$\ast$ is a binary operation which satisfies associativity, existence of identity, and existence of inverse. In particular, $\ast$ is a binary operation on the set of all path-homotopies and makes this look like a "group", except that $[f] \ast [g]$ is defined iff $f(1)=g(0)$. We call $\ast$ a partial function and the set of all path-homotopies under $\ast$ a groupoid, which is essentially a group except the binary operation is a partial function.
+\end{proposition}
+\begin{proof}
+The proof is quite non-trivial. See \cite{munkres}, \S51.
+\end{proof}
+
+
+
+
+
+\section{The Fundamental Group}
+We just proved that the set of path homotopy classes of paths in $X$ forms a groupoid and not a group. However, we know that $\ast$ is defined iff the final point of the first class of paths coincides with the initial point of the second class of paths. In particular, if we pick $x_0 \in X$ as a "base point" and consider only the classes of paths which begin and end with $x_0$, then this subset does form a group under $\ast$. We define this to be the fundamental (or first homotopy) group.
+
+
+
+\subsection{Definition of the fundamental group}
+\begin{definition}[Fundamental Group]
+Let $x_0 \in X$ be a point. Then the set of path homotopy classes of loops based at $x_0$ with the operation $\ast$ is called the fundamental group of $X$ relative to the base point $x_0$. It is denoted $\pi_1(X,x_0)$.
+\end{definition}
+
+\begin{proposition}
+This forms a group by $\ast$ being a groupoid.
+\end{proposition}
+\begin{proof}
+ If $f,g$ are two loops based at $x_0$, $f \ast g$ is always defined and is a loop based at $x_0$. Associativity, existence of identity, and existence of inverse are immediate.
+\end{proof}
+
+
+
+	\subsubsection{First homotopy group}
+	\begin{remark}
+	The fundamental group is sometimes called the first homotopy group of $X$. In particular, there exist groups $\pi_n(X,x_0)$, the $n$-th homotopy group, the generalization of the fundamental group and intuitively, they record information about the basic shape, or holes of a topological space.
+	\end{remark}
+
+
+
+\subsection{Examples:}
+	\subsubsection{$\R^n$}
+	\begin{example}
+	$\pi_1(\R^n, x_0)$ for any $x_0 \in \R^n$ is the trivial group as if $f$ is a loop in $\R^n$, then the straight-line homotopy is a path homotopy
+	between $f$ and the constant path at $x_0$. This generalizes to any convex subset of $\R^n$, as by definition the straight-line homotopy is a 
+	path homotopy, and its fundamental group would be $\pi_1(X, x_0)=0$. In particular, the unit ball $B^n$ in $\R^n$ has trivial fundamental
+	group.
+	\end{example}
+
+
+
+    	\subsubsection{$S^1$ and $S^2$}
+	\begin{example}
+	The fundamental group of the circle $S^1$ is isomorphic to $(\Z,+)$ as the path homotopy classes are loops which wind around the circle a given 	
+	number of times (signed, so $+$ means going one direction, $-$ means going the other direction). Products of a loop which winds around $m$ times
+	and one which winds around $n$ times is a loop which winds around $m+n$ times, hence $\pi_1(S^1)\simeq (\Z,+)$.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth]
+  \foreach \n [count=\i from 0] in {1,2,3} {
+    \begin{scope}[xshift=3.4*\i cm]
+      % the circle S^1
+      \draw[gray!70, line width=1.2pt] (0,0) circle (1);
+      % a loop winding \n times: a spiral just outside the circle,
+      % closed up by a short segment back to the base point
+      \draw[blue!70!black, thick]
+        plot[domain=90:{90-360*\n}, samples=120*\n, smooth]
+          ({(1.12+0.12*(90-\x)/360)*cos(\x)}, {(1.12+0.12*(90-\x)/360)*sin(\x)})
+        -- (0,1.12);
+      % direction arrow on the first turn
+      \draw[blue!70!black, thick, -{Stealth[length=2.5mm]}]
+        plot[domain=10:-5, samples=5] ({(1.12+0.12*(90-\x)/360)*cos(\x)}, {(1.12+0.12*(90-\x)/360)*sin(\x)});
+      \fill (0,1.12) circle (1.5pt);
+      \node at (0,-1.65) {$+\n$};
+    \end{scope}
+  }
+  \node[above left] at (0,1.12) {$x_0$};
+\end{tikzpicture}
+\caption{Loops based at $x_0$ winding once, twice and three times around $S^1$, representing $1, 2, 3 \in \pi_1(S^1) \cong \Z$. Adapted from \cite{wiki-fg}.}
+\label{fig:circle}
+\end{figure}
+
+	The fundamental group of the sphere is isomorphic to the trivial group, as intuitively, we can imagine wrapping a rubber-band around a frictionless 
+	ball, and the rubber band will always slip off the ball. Thus, $\pi_1(S^2) \simeq 0$.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,
+    loopline/.style={red!75!black, thick}]
+  \def\ce{0.954}\def\se{0.3}
+  \foreach \tilt [count=\i from 0] in {0, 30, 52, 72, 90} {
+    \begin{scope}[xshift=2.7*\i cm]
+      \shade[ball color=blue!12] (0,0) circle (1);
+      \draw (0,0) circle (1);
+      \ifnum \tilt < 90
+        \pgfmathsetmacro{\pA}{\ce*sin(\tilt)^2 + \se*sin(\tilt)*cos(\tilt)}
+        \pgfmathsetmacro{\pB}{\ce*cos(\tilt)^2 - \se*sin(\tilt)*cos(\tilt)}
+        \pgfmathsetmacro{\pS}{max(-1, -\pA/\pB)}
+        \pgfmathsetmacro{\ta}{asin(\pS)}
+        \pgfmathsetmacro{\tb}{180-\ta}
+        % point of the loop at parameter t, projected to the page
+        \def\pX{cos(\tilt)*cos(\x)}
+        \def\pY{(sin(\tilt)*cos(\tilt)*(1-sin(\x)))*\ce - (sin(\tilt)^2 + cos(\tilt)^2*sin(\x))*\se}
+        \draw[loopline] plot[domain=\ta:\tb, samples=60, smooth] ({\pX},{\pY});
+        \draw[loopline, thin, dashed] plot[domain=\tb:{\ta+360}, samples=60, smooth] ({\pX},{\pY});
+      \fi
+      \fill (0,-\se) circle (1.5pt);
+    \end{scope}
+  }
+  \node[below] at (0,-0.3) {$x_0$};
+  \foreach \i in {0,...,3}
+    \draw[->, gray] (2.7*\i+1.1,0) -- (2.7*\i+1.6,0);
+\end{tikzpicture}
+\caption{A loop on $S^2$ based at $x_0$ shrinking to $x_0$, so $\pi_1(S^2) = 0$. Adapted from \cite{wiki-fg}.}
+\label{fig:sphere}
+\end{figure}
+	\end{example}	
+
+
+
+\subsection{Homomorphism between fundamental groups}
+\begin{definition}[Homomorphism of fundamental groups]
+Let $\alpha$ be a path in $X$ from $x_0$ to $x_1$ with reverse path $\bar{\alpha}$. Then we can define a group homomorphism \[\hat{\alpha} : \pi_1(X, x_0) \rightarrow \pi_1(X, x_1)\]
+by the equation \[[f] \mapsto [\bar{\alpha}] \ast [f] \ast [\alpha]\] where $f$ is a loop based at $x_0$ and $\hat{\alpha}([f])$ is a class of loops around $x_1$. $\hat{\alpha}$ is well defined as $\ast$ is well defined.
+\end{definition}
+This information can be encapsulated in the following figure: 
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,
+    midarrow/.style={postaction={decorate}, decoration={markings,
+      mark=at position #1 with {\arrow{Stealth}}}}]
+  % space X
+  \draw (0,0.2) to[out=80,in=220] (1.8,2.6) to[out=40,in=170] (5,3.1)
+        to[out=-10,in=90] (7.2,1.2) to[out=-90,in=0] (4.4,-1.6)
+        to[out=180,in=-20] (1.2,-1.3) to[out=160,in=-100] (0,0.2);
+  \node at (6.8,-1.2) {$X$};
+  \coordinate (x0) at (2.2,1.0);
+  \coordinate (x1) at (4.9,2.15);
+  % alpha (lower, towards x1) and its reverse alpha-bar (upper, back to x0)
+  \draw[thick, midarrow=0.6] (x0) .. controls (2.9,1.6) and (2.9,2.3) .. (3.7,2.3)
+        .. controls (4.2,2.3) and (4.6,2.2) .. (x1);
+  \draw[thick, midarrow=0.4, yshift=2.5pt, xshift=-1.5pt] (x1) .. controls (4.6,2.2) and (4.2,2.3) .. (3.7,2.3)
+        .. controls (2.9,2.3) and (2.9,1.6) .. (x0);
+  \node at (3.45,2.75) {$\bar{\alpha}$};
+  \node at (3.7,2.0) {$\alpha$};
+  % loop f at x0
+  \draw[thick, midarrow=0.55] (x0) .. controls (2.6,-0.3) and (3.9,-0.6) .. (4.1,0.2)
+        .. controls (4.25,0.8) and (3.6,0.75) .. (3.3,0.6)
+        .. controls (2.9,0.45) and (2.5,0.8) .. (x0);
+  \node at (4.35,-0.1) {$f$};
+  \fill (x0) circle (1.6pt) node[left] {$x_0$};
+  \fill (x1) circle (1.6pt) node[right] {$x_1$};
+\end{tikzpicture}
+\caption{The change-of-base-point map $\hat{\alpha}$. Adapted from Munkres \cite{munkres}, Fig.~52.1.}
+\label{fig:basepoint}
+\end{figure}
+
+\begin{theorem}
+The map $\hat{\alpha}$ is a group isomorphism.
+\end{theorem}
+\begin{proof}
+We first prove that the map $\hat{\alpha}$ is a homomorphism. Indeed, we have that given $f,g$ loops based at $x_0$, then 
+\begin{align*}
+\hat{\alpha}([f]) \ast \hat{\alpha}([g]) & = ([\bar{\alpha}] \ast [f] \ast [\alpha]) \ast ([\bar{\alpha}] \ast [g] \ast [\alpha]) \\
+& = [\bar{\alpha}] \ast [f] \ast [g] \ast [\alpha] \\
+& = \hat{\alpha}([f] \ast[g])
+\end{align*}
+so $\hat{\alpha}$ is a homomorphism. 
+
+To prove that $\hat{\alpha}$ is an isomorphism, we show that if $\beta$ denotes $\bar{\alpha}$, the reverse of $\alpha$, then $\hat{\beta} = \hat{\alpha}^{-1}$. Indeed, we have that for all $f \in \pi_1(X, x_0)$ and $g \in \pi_1(X, x_1)$, we have:
+\begin{align*}
+\hat{\beta}([g]) &= [\bar{\beta}] \ast [g] \ast [\beta] = [\alpha] \ast [g] \ast [\bar{\alpha}] \\
+\hat{\alpha}(\hat{\beta}([g])) &=[\bar{\alpha}] \ast ([\alpha] \ast [g] \ast [\bar{\alpha}]) \ast [\alpha] = [g]\\
+\intertext{and}
+\hat{\beta}(\hat{\alpha}([f])) &=[\alpha] \ast ([\bar{\alpha}] \ast [f] \ast [\alpha]) \ast [\bar{\alpha}] = [f]\\
+\end{align*}
+As we have shown that $\hat{\beta}$ is the inverse, we conclude that $\hat{\alpha}$ is an isomorphism.
+\end{proof}
+
+\begin{corollary}
+If $X$ is path connected and $x_0$ and $x_1$ are two points of $X$, then $\pi_1(X, x_0)$ is isomorphic to $\pi_1(X,x_1)$. In particular, all groups $\pi_1(X, x)$ are isomorphic in a path connected space.
+\end{corollary}
+\begin{remark}
+Though in a path connected space all fundamental groups are isomorphic, there is no natural way of identifying $\pi_1(X, x_0)$ with $\pi_1(X,x_1)$ as different paths $\alpha, \beta$ from $x_0$ to $x_1$ can lead to different isomorphisms between the groups, so omitting the base point can sometimes lead to errors.
+\end{remark}
+
+\textbf{Exercise:} $\pi_1(X,x_0)$ is abelian iff $\forall \alpha, \beta$ paths from $x_0$ to $x_1$, we have $\hat{\alpha}=\hat{\beta}$. In particular, the isomorphism from $\pi_1(X, x_0)$ to $\pi_1(X, x_1)$ is independent of path iff the fundamental group is abelian.
+
+ \begin{proposition}
+In an arbitrary topological space $X$, let $C$ be the path component such that $x_0 \in C$. Then $\pi_1(C,x_0) = \pi_1(X, x_0)$. 
+\end{proposition}
+\begin{proof}
+This is since all loops and homotopies in $X$ based at $x_0$ must lie within the subspace $C$. In particular, $\pi_1(X, x_0)$ depends on only the path component of $X$ containing $x_0$.
+\end{proof}
+
+
+
+\subsection{Simple connectedness}
+\begin{definition}
+A topological space $X$ is defined to be simply connected if it is path-connected and if $\pi_1(X,x_0)=0$ ie the fundamental group is the trivial group for some $x_0 \in X$, and thus for all $x_0 \in X$. 
+\end{definition}
+
+\begin{lemma}
+In a simply connected space $X$, any two paths having the same initial and final points are path homotopic.
+\end{lemma}
+\begin{proof}
+Let $\alpha, \beta$ be two maps from $x_0$ to $x_1$. Then $\alpha \ast \bar{\beta}$ is defined and is a loop on $X$ based at $x_0$. As $X$ is simply connected, this loop is path homotopic to the constant loop at $x_0$ and $[\alpha \ast \bar{\beta}]\ast[\beta] = [e_{x_0}] \ast [\beta]$, so we conclude that $[\alpha]=[\beta]$.
+\end{proof}
+
+
+
+\subsection{Induced homomorphism}
+\begin{remark}
+The fundamental group is a topological invariant of $X$. We are able to prove this by introducing the idea of a homomorphism induced by a continuous map.
+\end{remark}
+
+\begin{remark}
+ Let $h: X \rightarrow Y$ be a continuous map which carries $x_0 \in X$ to $y_0 \in Y$, we denote it by writing $h: (X,x_0) \rightarrow (Y, y_0)$. Given a loop $f:[0,1] \rightarrow X$ based at $x_0$, note that the composition $h \circ f : [0,1] \rightarrow Y$ is a loop in $Y$ based at $y_0$. In particular, the map $f \mapsto h \circ f$ uniquely defines a map carrying $\pi_1(X, x_0)$ to $\pi_1(Y, y_0)$. We formalize this statement:
+\end{remark}
+
+\begin{definition}[Induced homomorphism]
+Let $h: (X,x_0) \rightarrow (Y,y_0)$ be a continuous map. Then $h$ induces a homomorphism $h_\ast : \pi_1(X,x_0) \rightarrow \pi_1(Y, y_0)$ by $[f] \mapsto [h \circ f]$. This is called the homomorphism induced by $h$, relative to the point $x_0$.
+\end{definition}
+\begin{remark}
+This is a well defined map, as if $F$ is a path homotopy between $f_1$ and $f_2$, then $h \circ F$ is a path homotopy between the paths $h \circ f_1$ and $h \circ f_2$. In addition, $h_\ast$ is a homomorphism due to the equation $(h \circ f) \ast (h \circ g) = h \circ (f \ast g)$ which immediately implies that $h_\ast$ is a homomorphism.
+
+$h_\ast$ depends not only on the map $h$, but also on the base point $x_0$, as $h_\ast$ would have a different domain when comparing at two different base points. In order to differentiate between different base points, we use the notation $(h_{x_0})_\ast : \pi_1(X, x_0) \rightarrow \pi_1(Y, y_0)$ if it is important to consider the base point $x_0$.
+\end{remark}
+
+\begin{theorem}[Functorial properties of the induced homomorphism]
+The induced homomorphism has two important functorial properties:
+\begin{enumerate}
+\item{If $i: (X, x_0) \rightarrow (X, x_0)$ is the identity map, then $i_\ast$ is the identity homomorphism.}
+\item{If $h:(X, x_0) \rightarrow (Y, y_0)$ and $k: (Y, y_0) \rightarrow (Z, z_0)$ are continuous, then $(k \circ h)_\ast = k_\ast \circ h_\ast$.}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We have by definition that $i_\ast([f]) = [i \circ f]=[f]$ as $i$ is the identity, so $(1)$ is done.
+
+For $(2)$, we have that $(k \circ h)_\ast([f]) = [(k \circ h) \circ f]$ and $(k_\ast \circ h_\ast) ([f]) = k_\ast(h_\ast([f])) = k_\ast([h \circ f]) =[ k\circ (h \circ f)]$ and by associativity, we are done.
+\end{proof}
+
+\begin{corollary}
+If $h: (X,x_0) \rightarrow (Y, y_0)$ is a homeomorphism of $X$ with $Y$, then $h_\ast$ is an isomorphism of $\pi_1(X, x_0)$ with $\pi_1(Y, y_0)$.
+\end{corollary}
+\begin{proof}
+Let $k: (Y, y_0) \rightarrow (X,x_0)$ be the inverse of $h$. Then we have that $k_\ast \circ h_\ast = (k \circ h)_\ast=i_\ast$, the identity map of $(X, x_0)$ and $h_\ast \circ k_\ast = (h \circ k)_\ast = j_\ast$, the identity map of $(Y,y_0)$. As $i_\ast$ and $j_\ast$ are the identity homomorphisms of $\pi_1(X, x_0)$ and $\pi_1(Y,y_0)$, we conclude that $k_\ast$ is the inverse of $h_\ast$ and thus, $h_\ast$ is an isomorphism.
+\end{proof}
+
+\begin{proposition}
+ If $X$ is path connected, the homomorphism induced by a continuous map is independent of base point, up to isomorphisms of groups involved. In particular, if $h: X \rightarrow Y$ is continuous with $h(x_0) =y_0$ and $h(x_1) = y_1$, as well as let $\alpha$ be a path in $X$ from $x_0$ to $x_1$ and $\beta = h \circ \alpha$, then \[\hat{\beta} \circ (h_{x_0})_\ast = (h_{x_1})_\ast \circ \hat{\alpha}\] ie the following diagram commutes:
+\begin{center}
+\begin{tikzcd}
+\pi_1(X,x_0) \arrow[r, "(h_{x_0})_\ast"] \arrow[d, "\hat{\alpha}"] & \pi_1(Y,y_0) \arrow[d, "\hat{\beta}"] \\
+\pi_1(X, x_1) \arrow[r, "(h_{x_1})_\ast"] & \pi_1(Y,y_1)
+\end{tikzcd}
+\end{center}
+\end{proposition}
+\begin{proof}
+Exercise.
+\end{proof}
+
+
+
+\section{Seifert-Van Kampen Theorem}
+\subsection{Statement of Theorem}
+The Seifert-Van Kampen theorem expresses the structure of the fundamental group of a topological space in terms of the fundamental groups of two open, path connected subspaces that cover $X$, which allows us to do simpler computations of fundamental groups.
+\begin{theorem}[Seifert-Van Kampen Theorem]
+Let $X=U \cup V$ where $U,V$ are open path connected subspaces. Suppose also that $U \cap V$ is non-empty and path connected, and let $x_0 \in U \cap V$ be the base of all fundamental groups. Then the inclusion maps of $U$ and $V$ into $X$ induce group homomorphism $j_1: \pi_1(U, x_0) \rightarrow \pi_1(X, x_0)$ and $j_2: \pi_1(V, x_0) \rightarrow \pi_1(X, x_0)$. Then $X$ is path connected and $j_1$ and $j_2$ form the following commutative pushout diagram:
+\begin{center}\begin{tikzcd}
+& \pi_1(U) \arrow[dr, dotted] \arrow[drr, bend left = 10, "j_1"] & & \\
+\pi_1(U \cap V) \arrow[ur, "i_1"] \arrow[dr, swap, "i_2"] & & \pi_1(U) \ast_{\pi_1(U \cap V)} \pi_1(V) \arrow[r, dotted, "k"] & \pi_1(X) \\
+& \pi_1(V) \arrow[ur, dotted] \arrow[urr, swap, bend right = 10, "j_2"] & & \\
+\end{tikzcd}\end{center}
+In other words, $\pi_1(X)$ is exactly the pushout, or equivalently $\pi_1(X)$ is isomorphic with $\pi_1(U) \ast_{\pi_1(U \cap V)} \pi_1(V)$.
+\end{theorem}
+
+
+
+\subsection{Some category theory remarks}
+\begin{remark}
+The pushout is the colimit of a diagram like this:
+\begin{center}
+\begin{tikzcd}
+ & A \\
+B & C \arrow[u,swap, "f"] \arrow[l, "g"]
+\end{tikzcd}
+\end{center}
+along with two morphisms $A \rightarrow X$ and $B \rightarrow X$ that complete the commutative square and such that it is universal with respect to this diagram.
+
+If $X$ is the pushout, we have the commutative square
+\begin{center}
+\begin{tikzcd}
+ X & A \arrow[l, swap,"i_A"] \\
+B \arrow[u, "i_B"] & C \arrow[u, swap, "f"] \arrow[l, "g"]
+\end{tikzcd}
+\end{center}
+
+ In particular, $X$ has the universal property that given a commutative square of this form:
+\begin{center}
+\begin{tikzcd}
+ Y & A \arrow[l,swap, "j_A"] \\
+B \arrow[u, "j_B"] & C \arrow[u,swap, "f"] \arrow[l, "g"]
+\end{tikzcd}
+\end{center}
+there exists a unique function $h$ such that $hi_A=j_A$ and $hi_B=j_B$. In other words, the pushout is the universal solution to finding a commutative square like this. This implies that it is the "most general" way to complete the first commutative square ie we have the following commutative diagram:
+\begin{center}
+\begin{tikzcd}
+Y & & \\
+& X \arrow[ul, dotted, "h"] & A \arrow[l, swap,"i_A"] \arrow[ull, bend right=15,swap, "j_A"] \\
+& B \arrow[u, "i_B"] \arrow[uul, bend left=15, "j_B"] & C \arrow[u,swap,"f"] \arrow[l,"g"]
+\end{tikzcd}
+\end{center}
+\end{remark}
+
+This allows us a simpler statement of Van Kampen Theorem:
+\begin{theorem}[Van Kampen Concise]
+Let $X$ be a topological space covered by open subsets $U, V \subset X$ such that $U, V, U \cap V$ are path connected. Then for every base point $x_0 \in U \cap V$, the following diagram is a pushout square in the category of groups:
+\begin{center}
+\begin{tikzcd}
+\pi_1(U \cap V, x_0) \arrow[d] \arrow[r] & \pi_1(U, x_0) \arrow[d] \\
+\pi_1(V, x_0) \arrow[r] & \pi_1(X, x_0) 
+\end{tikzcd}
+\end{center}
+\end{theorem}
+
+
+
+\newpage
+\begin{thebibliography}{9}
+
+\bibitem{munkres}
+J.~R. Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+
+\bibitem{hatcher}
+A. Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002.
+Available at \url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}.
+
+\bibitem{wiki-fg}
+Wikipedia, ``Fundamental group'',
+\url{https://en.wikipedia.org/wiki/Fundamental_group}.
+
+\bibitem{wiki-spheres}
+Wikipedia, ``Homotopy groups of spheres'',
+\url{https://en.wikipedia.org/wiki/Homotopy_groups_of_spheres}.
+
+\bibitem{wiki-pushout}
+Wikipedia, ``Pushout (category theory)'',
+\url{https://en.wikipedia.org/wiki/Pushout_(category_theory)}.
+
+\bibitem{nlab-vk}
+nLab, ``van Kampen theorem'',
+\url{https://ncatlab.org/nlab/show/van+Kampen+theorem}.
+
+\bibitem{nlab-pushout}
+nLab, ``pushout'',
+\url{https://ncatlab.org/nlab/show/pushout}.
+
+\end{thebibliography}
+
+
+
+
+
+
+
+
+
+\end{document}
