@@ -1,0 +1,1190 @@
+\documentclass{article}
+
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{fullpage}
+\usepackage{cancel}
+\usepackage{parskip}
+\usepackage{tikz-cd}
+\usepackage{tikz}
+\usepackage{comment}
+\usetikzlibrary{matrix}
+\usetikzlibrary{arrows.meta}
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{mathtools}
+\usepackage{extarrows}
+\usepackage[new]{old-arrows}
+\usepackage[mathscr]{euscript}
+\usepackage{ stmaryrd }
+\usepackage{tabularx}
+\usepackage{mathrsfs}
+\usepackage{makecell}
+
+
+
+
+\makeatletter
+\newcommand{\listintertext}{\@ifstar\listintertext@\listintertext@@}
+\newcommand{\listintertext@}[1]{% \listintertext^*{#1}
+  \hspace^*{-\@totalleftmargin}#1}
+\newcommand{\listintertext@@}[1]{% \listintertext{#1}
+  \hspace{-\leftmargin}#1}
+\makeatother
+
+\newcommand{\rightarrowdbl}{\rightarrow\mathrel{\mkern-14mu}\rightarrow}
+
+\newcommand{\xrightarrowdbl}[2][]{%
+  \xrightarrow[#1]{#2}\mathrel{\mkern-14mu}\rightarrow
+}
+\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Ob}{Ob}
+\DeclareMathOperator{\Mor}{Mor}
+\DeclareMathOperator{\N}{\mathbb{N}}
+\DeclareMathOperator{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\R}{\mathbb{R}}
+\DeclareMathOperator{\C}{\mathbb{C}}
+\DeclareMathOperator{\F}{\mathbb{F}}
+\DeclareMathOperator{\Hom}{\text{Hom}}
+\DeclareMathOperator{\colim}{\text{colim}}
+\DeclareMathOperator{\coker}{\text{coker}}
+\DeclareMathOperator{\End}{\text{End}}
+\DeclareMathOperator{\Gal}{\text{Gal}}
+\DeclareMathOperator{\Spec}{\text{Spec}}
+\DeclareMathOperator{\Frac}{\text{Frac}}
+
+
+
+\title{UWO Math 9052B: Algebraic Topology Presentation: Knot Theory}
+\author{Yi Zhou}
+\date{April 2022}
+
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{proposition}{Proposition}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\theoremstyle{remark}
+\newtheorem*{claim}{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\newpage
+
+
+\part{Introduction and Motivation}
+\section{What is Knot Theory?}
+Knot theory is defined to be the study of mathematical knots, which intuitively is a knotted string with the ends glued together. In particular, it is a closed loop which does not allow for self intersections. From a mathematical perspective, a knot is just an embedding of $S^1$ into $\R^3$. We say that two knots are equivalent if one of them can be transformed into another via a deformation of $\R^3$ into itself (see the remark on ambient isotopy below).
+Now one of the fundamental problems in knot theory is dedicated to checking whether or not two given knots are equivalent or not, and in these notes I will cover some examples of knot invariants which can be used to distinguish between knots which are not equivalent.
+
+The plan is as follows:
+\begin{enumerate}
+\item{Introduce some basic definitions in knot theory (Basic Definitions).}
+\item{Discuss the Reidemeister moves (Knot Diagrams).}
+\item{Introduce knot invariants and give examples of them (Knot Invariants). This will take up the remainder of these notes.}
+\end{enumerate}
+So we start with some definitions.
+
+
+
+\part{Some Definitions}
+\section{Definitions and Examples:}
+\begin{definition}[Knot]
+A knot is defined to be a closed curve in space that does not intersect itself anywhere. To be more precise mathematically, a knot is an embedding of a circle $S^1$ into $\R^3$ (ie given an embedding $f: S^1 \rightarrow \R^3$, then $K=f(S^1)$ is the knot).
+\end{definition}
+
+\begin{definition}[Embedding]
+An embedding is a homeomorphism onto its image. In other words, $f: X \rightarrow Y$ between topological spaces $X$ and $Y$ is an embedding if $X$ and $f(X)$ are homeomorphic, where $f(X)$ has the subspace topology.
+\end{definition}
+
+\begin{definition}[Link]
+A link is an embedding of $n$ disjoint circles into $\R^3$ such that they are not self-intersecting, and is called a link of $n$ components. Intuitively, a link can be thought of as a knot which may be linked together. 
+\end{definition}
+
+\begin{remark}
+In particular, a knot is just a special case of a link in which there is only one component.
+\end{remark}
+
+
+\newpage
+\begin{example}
+Here are some examples of knots and links: 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.6, line width=1pt]
+  % ---------- trefoil knot ----------
+  \def\Ta{(0,2) .. controls +(2.2,0) and +(120:-2.2) .. (210:2)}
+  \def\Tb{(210:2) .. controls +(120:2.2) and +(60:2.2) .. (-30:2)}
+  \def\Tc{(-30:2) .. controls +(60:-2.2) and +(-2.2,0) .. (0,2)}
+  \draw \Ta; \draw \Tb; \draw \Tc;
+  % over-crossings: redraw the strand on top inside a small disc
+  \foreach \p/\s in {{(-0.651,0.376)}/\Tc, {(0.651,0.376)}/\Tb, {(0,-0.750)}/\Ta} {
+    \begin{scope} \clip \p circle (0.3);
+      \draw[white, line width=5pt] \s; \draw \s; \end{scope}}
+  % ---------- figure-eight knot ----------
+  \begin{scope}[xshift=6cm, yshift=-0.4cm]
+  \def\Fa{(0,3.0) to[out=0,in=90] (0.7,2.4) to[out=-90,in=60] (0.35,1.05)
+    to[out=240,in=90] (-0.45,-0.6) to[out=-90,in=120] (-0.3,-1.3) to[out=-60,in=180] (1.1,-1.95)}
+  \def\Fb{(1.1,-1.95) to[out=0,in=-90] (2.45,-0.3) to[out=90,in=-20] (1.3,1.5) to[out=160,in=0] (0,1.82)}
+  \def\Fc{(0,1.82) to[out=180,in=20] (-1.3,1.5) to[out=200,in=90] (-2.45,-0.3) to[out=-90,in=180] (-1.1,-1.95)}
+  \def\Fd{(-1.1,-1.95) to[out=0,in=-120] (0.3,-1.3) to[out=60,in=-90] (0.45,-0.6)
+    to[out=90,in=-60] (-0.35,1.05) to[out=120,in=-90] (-0.62,2.4) to[out=90,in=180] (0,3.0)}
+  \draw \Fa; \draw \Fb; \draw \Fc; \draw \Fd;
+  \foreach \p/\s in {{(-0.593,1.746)}/\Fc, {(0.637,1.734)}/\Fa, {(0,0.528)}/\Fd, {(0,-1.655)}/\Fa} {
+    \begin{scope} \clip \p circle (0.3);
+      \draw[white, line width=5pt] \s; \draw \s; \end{scope}}
+  \end{scope}
+\end{tikzpicture}
+\caption{The trefoil knot (left) and the figure-eight knot (right).}
+\end{figure}
+These are respectively called the trefoil knot, and the figure eight knot.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.75, line width=1pt]
+  % ---------- Hopf link ----------
+  \def\HL{(-0.6,0) circle (1)}
+  \def\HR{(0.6,0) circle (1)}
+  \draw \HL; \draw \HR;
+  \foreach \p/\s in {{(0,0.8)}/\HL, {(0,-0.8)}/\HR} {
+    \begin{scope} \clip \p circle (0.3);
+      \draw[white, line width=5pt] \s; \draw \s; \end{scope}}
+  % ---------- Whitehead link ----------
+  \begin{scope}[xshift=4.3cm, scale=0.9]
+  \def\WC{(0,0) circle (1)}
+  \def\WS{(0.766,-0.084) .. controls (0.2,-0.084) and (-0.2,0.084) .. (-0.766,0.084)}
+  \def\WD{(-0.766,0.084) arc[start angle=90, end angle=360, radius=0.85]}
+  \def\WV{(0.084,-0.766) .. controls (0.084,-0.3) and (-0.084,0.3) .. (-0.084,0.766)}
+  \def\WU{(-0.084,0.766) arc[start angle=180, end angle=-90, radius=0.85]}
+  \draw \WC; \draw \WS; \draw \WD; \draw \WV; \draw \WU;
+  \foreach \p/\s in {{(-0.999,0.052)}/\WC, {(0.052,-0.999)}/\WD, {(0,0)}/\WS,
+                     {(-0.052,0.999)}/\WU, {(0.999,-0.052)}/\WC} {
+    \begin{scope} \clip \p circle (0.25);
+      \draw[white, line width=5pt] \s; \draw \s; \end{scope}}
+  \end{scope}
+  % ---------- Borromean rings ----------
+  \begin{scope}[xshift=8.6cm, yshift=-0.45cm, scale=0.9]
+  \def\BT{(0,1.13) circle (1)}
+  \def\BL{(-0.65,0) circle (1)}
+  \def\BR{(0.65,0) circle (1)}
+  \draw \BT; \draw \BL; \draw \BR;
+  \foreach \p/\s in {{(-0.982,0.943)}/\BL, {(0.332,0.187)}/\BL,
+                     {(0.982,0.943)}/\BT, {(-0.332,0.187)}/\BT,
+                     {(0,0.76)}/\BR, {(0,-0.76)}/\BR} {
+    \begin{scope} \clip \p circle (0.25);
+      \draw[white, line width=5pt] \s; \draw \s; \end{scope}}
+  \end{scope}
+\end{tikzpicture}
+\caption{The Hopf link, the Whitehead link and the Borromean rings.}
+\end{figure}
+These are respectively the Hopf link, the Whitehead link, and the Borromean rings. 
+\end{example}
+
+
+
+\begin{example}[Important Example]
+The circle itself is (obviously) also a knot. It is the simplest knot possible and it is called the unknot or trivial knot. 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[line width=1pt]
+  \draw (0,0) circle (1);
+\end{tikzpicture}
+\caption{The unknot or trivial knot}
+\end{figure}
+
+Similarly, the unlink or trivial link for $n$ components is defined to be $n$ unlinked circles.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[line width=1pt]
+  \draw (0,0) circle (0.8);
+  \draw (2.2,0) circle (0.8);
+\end{tikzpicture}
+\caption{The 2-trivial link.}
+\end{figure}
+\end{example}
+
+\begin{remark}
+These definitions allow for some particularly nasty knots for which many invariants are not applicable to them. For example, consider the following knot: 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \def\WA{(0,0) to[out=90,in=195] (1.7,1.4) to[out=15,in=170] (3.9,1.3)}
+  \def\WD{(3.9,1.3) to[out=-10,in=100] (4.45,0.35) to[out=-80,in=0] (3.5,-1.15)}
+  \def\WB{(3.5,-1.15) to[out=180,in=-60] (2.25,-0.5) to[out=120,in=-90] (2,0)}
+  \def\N{14}
+  \draw[line width=1.2pt] (10,0) -- (10.6,0) to[out=0,in=90] (11.3,-0.4)
+     to[out=-90,in=0] (6,-2.0) to[out=180,in=-90] (-1.2,0)
+     to[out=90,in=180] (1,1.9) to[out=0,in=170] (3.9,1.3);
+  \foreach \k in {0,...,\N} {
+    \pgfmathsetmacro\sc{0.8^\k}
+    \pgfmathsetmacro\lw{max(0.25,1.2*0.84^\k)}
+    \pgfmathtruncatemacro\gr{max(35,100-5*\k)}
+    \begin{scope}[shift={(10,0)}, scale=\sc, shift={(-10,0)}, line width=\lw pt, black!\gr]
+      \ifnum\k>0 \draw \WA; \fi
+      \draw \WD; \draw \WB;
+    \end{scope}}
+  \foreach \k in {0,...,\N} {
+    \pgfmathsetmacro\sc{0.8^\k}
+    \pgfmathsetmacro\lw{max(0.25,1.2*0.84^\k)}
+    \pgfmathsetmacro\hw{4*\lw}
+    \pgfmathtruncatemacro\gr{max(35,100-5*\k)}
+    \begin{scope}[shift={(10,0)}, scale=\sc, shift={(-10,0)}, line width=\lw pt, black!\gr]
+      \ifnum\k>0 \begin{scope} \clip (2.661,1.501) circle (0.3);
+        \draw[white, line width=\hw pt] \WA; \draw \WA; \end{scope} \fi
+      \ifnum\k>1 \begin{scope} \clip (1.188,1.247) circle (0.3);
+        \draw[white, line width=\hw pt] \WA; \draw \WA; \end{scope} \fi
+      \ifnum\k<\N \begin{scope} \clip (4.192,-0.790) circle (0.3);
+        \draw[white, line width=\hw pt] \WD; \draw \WD; \end{scope} \fi
+    \end{scope}}
+  \draw[line width=0.25pt, black!35] (10,0) -- ++(-0.15,0);
+\end{tikzpicture}
+\caption{A wild knot: the loops shrink and accumulate at a single point.}
+\end{figure}
+We would like to omit knots like this, so we make the following definition:
+
+\begin{definition}[Tame and Wild Knots]
+A tame knot is a knot which can be written as a finite union of line segments (technically the definition of a polygonal knot in which case a tame knot is defined to be a knot which is equivalent to a polygonal knot). A knot which is not tame is called wild. The knot above is an example of a wild knot.
+\end{definition}
+As wild knots may have pathological behavior, all knots are assumed to be tame for the remainder of these notes.
+\end{remark}
+
+%\begin{definition}[Knot composition] \end{definition}
+
+Now that we have defined knots and links, we would like to know when two knots are equivalent. To do that, we first define what an ambient isotopy is. 
+\begin{definition}[Ambient Isotopy]
+An ambient isotopy between a knot $K$ to a knot $K'$ is a continuous map $H: \R^3 \times I \rightarrow \R^3$ such that $H(\cdot,0) = \text{Id}_{\R^3}$, $H(x,t)$ is a homeomorphism from $\R^3$ to $\R^3$ and $H(K,1) = K'$.
+\end{definition}
+
+\begin{definition}[Knot Equivalence]
+It is not difficult to check that $K$ being ambient isotopic to $K'$ gives an equivalence relation. In particular, we say that two knots $K$ and $K'$ are equivalent if there exists an ambient isotopy between them.
+\end{definition}
+
+\begin{definition}[Isotopy]
+Recall the definition of a homotopy: A homotopy between two continuous functions $f,g$ is a continuous map $H : X \times I \rightarrow Y$ such that $H(x,0) = f(x)$ and $H(x,1)=g(x)$ for all $x \in X$. An isotopy is just a homotopy except all the functions for a fixed $t \in I$ must also be an embedding, so in particular $f$ and $g$ being isotopic is a stronger condition than them being homotopic. 
+\end{definition}
+
+\begin{remark}[Why ambient isotopy instead of isotopy.]
+There is a reason why we use ambient isotopy as our knot equivalence instead of homotopy or isotopy: If we define two knots $K$ and $K'$ to be equivalent if there exists an isotopy between them, then in particular we can do the following:
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.7]
+  \def\Ka{(-1.3,0) to[out=0,in=205] (0,0.5) to[out=25,in=180] (0.8,0.8)
+    to[out=0,in=90] (1.55,0.15) to[out=-90,in=0] (0,-1.05)}
+  \def\Kb{(0,-1.05) to[out=180,in=-90] (-1.52,-0.05) to[out=90,in=180] (-0.8,0.8)
+    to[out=0,in=155] (0,0.5) to[out=-25,in=180] (1.3,0)}
+  \foreach \i/\s/\lw in {0/0.8/1, 1/0.45/0.8, 2/0.2/0.6, 3/0/1} {
+    \begin{scope}[xshift=4.6*\i cm]
+      \draw[gray, line width=0.6pt] (-2,-1.25) rectangle (2,1.25);
+      \draw[line width=1.2pt] (-2,0) -- (-1.4,0) (1.4,0) -- (2,0);
+      \ifnum\i=3
+        \draw[red, line width=1pt] (-1.4,0) -- (1.4,0);
+      \else
+        \pgfmathsetmacro\L{1.4/\s}
+        \pgfmathsetmacro\hw{5*\lw}
+        \begin{scope}[scale=\s, red, line width=\lw pt]
+          \def\Ke{(1.3,0) -- (\L,0)}
+          \draw (-\L,0) -- (-1.3,0); \draw \Ke;
+          \draw \Ka; \draw \Kb;
+          \foreach \p/\o in {{(-1.519,0)}/\Kb, {(0,0.5)}/\Ka, {(1.540,0)}/\Ke} {
+            \begin{scope} \clip \p circle (0.18);
+              \draw[white, line width=\hw pt] \o; \draw \o; \end{scope}}
+        \end{scope}
+      \fi
+      \ifnum\i<3
+        \draw[-{Stealth}, line width=0.6pt] (1.6,1.35) to[bend left=50] (3.0,1.35);
+      \fi
+    \end{scope}}
+\end{tikzpicture}
+\caption{All knots are (non-ambient) isotopic to the unknot.}
+\end{figure}
+The knotted portion of this curve shrinks as $t$ goes from $0$ to $1$, and the curve doesn't intersect itself for any $t < 1$ and doesn't self intersect at $t=1$ either, so this actually is an isotopy. 
+
+Note also that if we glue the two ends of the string together, then we get a trefoil knot. In particular, this implies that the trefoil knot is equivalent with the unknot. As a matter of fact, this implies that every knot is equivalent with the unknot! 
+
+There are actually a few solutions to solving this problem, of which using ambient isotopy is one of them.
+\end{remark}
+
+
+
+
+
+\part{Knot Diagrams}
+So all the knots I have drawn so far are what are called knot diagrams, which are defined to be:
+\begin{definition}[Knot Diagram]
+(A knot diagram is) a projection of a knot into a plane with arcs at crossing differentiated into overcrossings and undercrossings. We also require that no two arcs in the image are tangent to each other. Similarly, a link diagram is a projection of a link into a plane with arcs with differentiated crossings and no tangent arcs.
+\end{definition}
+
+\begin{remark}
+The advantage of knot diagrams is that we pass from doing things in three dimensions to a planar two dimensional problem, which is much easier to work with. 
+\end{remark}
+
+We now define the Reidemeister moves, which are a useful tool for showing when two knots are equivalent, as well as for proving whether a property is a knot invariant.
+\begin{definition}[Reidemeister Moves]
+The Reidemeister moves are three different local moves we can make on the link diagram of a knot, shown below. In particular, they each do the following:
+\begin{enumerate}
+\item{The first Reidemeister move looks like this: 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8, line width=1pt]
+  \def\La{(0,1.5) -- (0,0.6) .. controls (0,0.1) and (0.3,-0.4) .. (0.75,-0.4)
+    to[out=0,in=-90] (1.15,0)}
+  \def\Lb{(1.15,0) to[out=90,in=0] (0.75,0.4) .. controls (0.3,0.4) and (0,-0.1) .. (0,-0.6)
+    -- (0,-1.5)}
+  \draw (0,1.5) -- (0,0.5) to[out=-90,in=90] (0.5,0) to[out=-90,in=90] (0,-0.5) -- (0,-1.5);
+  \begin{scope}[xshift=1.4cm]
+    \draw \La; \draw \Lb;
+    \begin{scope} \clip (0.152,0) circle (0.2);
+      \draw[white, line width=5pt] \La; \draw \La; \end{scope}
+  \end{scope}
+  \node at (3.5,0) {OR};
+  \begin{scope}[xshift=4.6cm]
+    \draw (0,1.5) -- (0,0.5) to[out=-90,in=90] (0.5,0) to[out=-90,in=90] (0,-0.5) -- (0,-1.5);
+  \end{scope}
+  \begin{scope}[xshift=6cm]
+    \draw \La; \draw \Lb;
+    \begin{scope} \clip (0.152,0) circle (0.2);
+      \draw[white, line width=5pt] \Lb; \draw \Lb; \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\caption{Type I Reidemeister move (after Adams \cite{adams}, Fig.~1.22).}
+\end{figure}
+
+It allows us to put in or take out a twist.}
+\item{The second Reidemeister move looks like this:
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8, line width=1pt]
+  \def\Wa{(0,1.5) -- (0,0.55) to[out=-90,in=90] (0.3,0) to[out=-90,in=90] (0,-0.55) -- (0,-1.5)}
+  \def\Wb{(0,1.5) -- (0,0.65) to[out=-90,in=180] (0.5,0.3) to[out=0,in=90] (0.8,0)
+    to[out=-90,in=0] (0.5,-0.3) to[out=180,in=90] (0,-0.65) -- (0,-1.5)}
+  \def\S{(0.5,1.5) -- (0.5,-1.5)}
+  \draw \Wa; \draw \S;
+  \draw[{Stealth}-{Stealth}] (1.1,0) -- (2.1,0);
+  \begin{scope}[xshift=2.6cm]
+    \draw \Wb; \draw \S;
+    \foreach \p in {(0.5,0.3), (0.5,-0.3)} {
+      \begin{scope} \clip \p circle (0.15);
+        \draw[white, line width=5pt] \S; \draw \S; \end{scope}}
+  \end{scope}
+  \node at (4.5,0) {OR};
+  \begin{scope}[xshift=5.6cm]
+    \draw \Wa; \draw \S;
+  \end{scope}
+  \draw[{Stealth}-{Stealth}] (6.7,0) -- (7.7,0);
+  \begin{scope}[xshift=8.2cm]
+    \draw \Wb; \draw \S;
+    \foreach \p in {(0.5,0.3), (0.5,-0.3)} {
+      \begin{scope} \clip \p circle (0.15);
+        \draw[white, line width=5pt] \Wb; \draw \Wb; \end{scope}}
+  \end{scope}
+\end{tikzpicture}
+\caption{Type II Reidemeister move (after Adams \cite{adams}, Fig.~1.23).}
+\end{figure}
+
+ It allows us to add two crossings or remove two crossings.}
+\item{The third Reidemeister move looks like this: 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.6, line width=1pt]
+  \def\A{(-1.6,-1) -- (1.6,1)}
+  \def\B{(-1.6,1) -- (1.6,-1)}
+  \def\Va{(-0.5,1.3) -- (-0.5,-1.3)}
+  \def\Vb{(-0.5,1.3) -- (-0.5,0.75) to[out=-90,in=180] (0,0.45) to[out=0,in=90] (0.7,0)
+    to[out=-90,in=0] (0,-0.45) to[out=180,in=90] (-0.5,-0.75) -- (-0.5,-1.3)}
+  \draw \A; \draw \B; \draw \Va;
+  \foreach \p/\o in {{(-0.5,0.3125)}/\B, {(-0.5,-0.3125)}/\A, {(0,0)}/\A} {
+    \begin{scope} \clip \p circle (0.2);
+      \draw[white, line width=5pt] \o; \draw \o; \end{scope}}
+  \draw[{Stealth}-{Stealth}] (2.0,0) -- (3.2,0);
+  \begin{scope}[xshift=5.2cm]
+    \draw \A; \draw \B; \draw \Vb;
+    \foreach \p/\o in {{(0.515,-0.321)}/\B, {(0.514,0.322)}/\A, {(0,0)}/\A} {
+      \begin{scope} \clip \p circle (0.2);
+        \draw[white, line width=5pt] \o; \draw \o; \end{scope}}
+  \end{scope}
+  \node at (7.75,0) {OR};
+  \begin{scope}[xshift=10.3cm]
+    \draw \A; \draw \B; \draw \Va;
+    \foreach \p/\o in {{(-0.5,0.3125)}/\Va, {(-0.5,-0.3125)}/\Va, {(0,0)}/\A} {
+      \begin{scope} \clip \p circle (0.2);
+        \draw[white, line width=5pt] \o; \draw \o; \end{scope}}
+  \end{scope}
+  \draw[{Stealth}-{Stealth}] (12.3,0) -- (13.5,0);
+  \begin{scope}[xshift=15.5cm]
+    \draw \A; \draw \B; \draw \Vb;
+    \foreach \p/\o in {{(0.515,-0.321)}/\Vb, {(0.514,0.322)}/\Vb, {(0,0)}/\A} {
+      \begin{scope} \clip \p circle (0.2);
+        \draw[white, line width=5pt] \o; \draw \o; \end{scope}}
+  \end{scope}
+\end{tikzpicture}
+\caption{Type III Reidemeister move (after Adams \cite{adams}, Fig.~1.24).}
+\end{figure}
+
+It allows us to move a strand of a knot from one side of a crossing to another side of the crossing.}
+\end{enumerate}
+We call these moves $R_1, R_2$ and $R_3$ respectively.
+\end{definition}
+
+\begin{example}
+Here are some examples (intermediate steps omitted) of one knot being able to be deformed to another knot using Reidemeister moves:
+
+We can perform a series of Reidemeister moves to get from the left knot to the right knot:
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[line width=1pt, scale=0.7]
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (-0.64,0.10) (-0.50,1.00) (0.15,1.32) (0.85,0.90) (0.88,0.30) (0.55,-0.17)
+    (0.00,-0.57) (-0.55,-0.71) (-1.10,-0.53) (-1.55,0.05) (-1.70,0.80) (-1.30,1.75)
+    (0.15,2.25) (1.70,1.55) (2.02,-0.20) (1.25,-1.70) (-0.60,-2.27) (-1.95,-1.40)
+    (-1.95,-0.40) (-1.40,0.40) (-0.60,0.69) (0.15,0.47) (0.80,0.00) (0.90,-0.70)
+    (0.15,-1.25) (-0.45,-0.93)};
+  \foreach \c/\L in {
+    {(-0.61,0.69)}/{(0.15,-1.25) (-0.45,-0.93) (-0.64,0.10) (-0.50,1.00) (0.15,1.32) (0.85,0.90)},
+    {(0.76,0.06)}/{(-1.40,0.40) (-0.60,0.69) (0.15,0.47) (0.80,0.00) (0.90,-0.70) (0.15,-1.25)},
+    {(-0.54,-0.71)}/{(0.88,0.30) (0.55,-0.17) (0.00,-0.57) (-0.55,-0.71) (-1.10,-0.53) (-1.55,0.05)},
+    {(-1.61,0.19)}/{(-0.55,-0.71) (-1.10,-0.53) (-1.55,0.05) (-1.70,0.80) (-1.30,1.75) (0.15,2.25)}} {
+    \begin{scope} \clip \c circle (0.12);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \begin{scope}[xshift=6cm]
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (-0.48,-0.07) (-0.43,0.54) (-0.11,1.18) (0.50,1.39) (1.14,0.93) (1.23,0.43)
+    (1.02,-0.04) (0.36,-0.54) (-0.61,-0.80) (-1.18,-0.46) (-1.29,0.11) (-1.04,0.61)
+    (-0.57,0.82) (0.00,0.75) (0.71,0.39) (1.21,-0.11) (1.21,-0.68) (0.71,-1.30)
+    (0.04,-1.21) (-0.32,-0.82)};
+  \foreach \c/\L in {
+    {(-0.33,0.82)}/{(-0.32,-0.82) (-0.48,-0.07) (-0.43,0.54) (-0.11,1.18) (0.50,1.39) (1.14,0.93)},
+    {(1.10,0.06)}/{(-0.57,0.82) (0.00,0.75) (0.71,0.39) (1.21,-0.11) (1.21,-0.68) (0.71,-1.30)},
+    {(-0.34,-0.77)}/{(1.23,0.43) (1.02,-0.04) (0.36,-0.54) (-0.61,-0.80) (-1.18,-0.46) (-1.29,0.11)}} {
+    \begin{scope} \clip \c circle (0.12);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \end{scope}
+\end{tikzpicture}
+\caption{Two diagrams of the same knot, related by a sequence of Reidemeister moves.}
+\end{figure}
+
+As another example, the following nasty knot has a series of Reidemeister moves that untangles it to the unknot. 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[line width=1pt, scale=0.8]
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (0.25,1.20) (0.34,0.80) (0.27,0.40) (-0.02,0.21) (-0.33,0.27) (-0.47,0.47)
+    (-0.52,0.83) (-0.43,1.20) (-0.25,1.52) (0.08,1.82) (0.62,1.91) (1.58,1.70)
+    (2.28,0.97) (2.46,-0.03) (2.15,-1.03) (1.42,-1.63) (0.58,-1.88) (-0.52,-1.57)
+    (-0.98,-1.23) (-1.20,-0.80) (-1.15,-0.50) (-0.92,-0.26) (-0.45,-0.28) (0.28,-0.55)
+    (0.62,-0.52) (0.85,-0.37) (0.99,-0.07) (0.92,0.23) (0.72,0.45) (0.45,0.59)
+    (0.18,0.67) (-0.18,0.67) (-0.62,0.57) (-0.90,0.35) (-1.04,0.00) (-0.98,-0.35)
+    (-0.78,-0.51) (-0.45,-0.57) (-0.15,-0.53) (0.22,-0.39) (0.62,-0.27) (0.95,-0.35)
+    (1.13,-0.60) (1.17,-0.88) (1.00,-1.15) (0.58,-1.42) (0.08,-1.70) (-0.42,-1.87)
+    (-0.92,-1.87) (-1.58,-1.63) (-2.18,-0.97) (-2.45,-0.03) (-2.25,0.87) (-1.58,1.58)
+    (-0.75,1.89) (-0.28,1.82) (0.02,1.55)};
+  \foreach \c/\L in {
+    {(0.33,0.63)}/{(0.02,1.55) (0.25,1.20) (0.34,0.80) (0.27,0.40) (-0.02,0.21) (-0.33,0.27)},
+    {(-0.50,0.61)}/{(0.45,0.59) (0.18,0.67) (-0.18,0.67) (-0.62,0.57) (-0.90,0.35) (-1.04,0.00)},
+    {(-0.10,1.69)}/{(-0.52,0.83) (-0.43,1.20) (-0.25,1.52) (0.08,1.82) (0.62,1.91) (1.58,1.70)},
+    {(-0.03,-1.75)}/{(2.15,-1.03) (1.42,-1.63) (0.58,-1.88) (-0.52,-1.57) (-0.98,-1.23) (-1.20,-0.80)},
+    {(-1.00,-0.30)}/{(-0.62,0.57) (-0.90,0.35) (-1.04,0.00) (-0.98,-0.35) (-0.78,-0.51) (-0.45,-0.57)},
+    {(0.03,-0.46)}/{(-1.15,-0.50) (-0.92,-0.26) (-0.45,-0.28) (0.28,-0.55) (0.62,-0.52) (0.85,-0.37)},
+    {(0.89,-0.32)}/{(-0.15,-0.53) (0.22,-0.39) (0.62,-0.27) (0.95,-0.35) (1.13,-0.60) (1.17,-0.88)}} {
+    \begin{scope} \clip \c circle (0.10);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+\end{tikzpicture}
+\caption{A complicated diagram of the unknot.}
+\end{figure}
+\end{example}
+
+\begin{remark}
+The importance of these moves is due to the following theorem:
+\end{remark}
+
+\begin{theorem}[Reidemeister's Theorem]
+This theorem was proven by German mathematician Kurt Reidemeister in 1926 and states:
+
+Two knot (resp. link) diagrams $K$ and $K'$ are equivalent if and only if there exists a finite sequence of Reidemeister moves taking $K$ to $K'$.
+\end{theorem}
+We omit the proof. As a remark, it is straightforward to see that Reidemeister moves preserve ambient isotopy, so the knot does not change. The converse is much less trivial and is in Reidemeister's \textit{Knot Theory} book. 
+
+\begin{remark}
+While the Reidemeister moves are useful to show that two knots are equivalent, they do not easily prove two knots are not equivalent. This is when knot invariants come into play.
+\end{remark}
+
+
+
+
+
+
+\part{Knot Invariants}
+\begin{definition}[Knot Invariant]
+A knot invariant is a property defined for knots such that they are the same for equivalent knots. In other words, a knot invariant is a quantity that assigns to any knot $K$ a property $P(K)$ such that $K$ and $K'$ being equivalent implies $P(K) = P(K')$.
+\end{definition}
+
+\begin{remark}
+The remainder of these notes will be dedicated to exploring different types of knot invariants. We will start with some simpler ones.
+\end{remark}
+
+\section{Crossing number}
+\begin{definition}[Crossing Number]
+The crossing number of a knot is defined to be the minimum number of crossings in any diagram of the knot.
+\end{definition}
+
+\begin{proposition}
+The crossing number is a knot invariant.
+\end{proposition}
+\begin{proof}
+If $K$ and $K'$ are equivalent, then a diagram of a knot equivalent to $K'$ is also a diagram of a knot equivalent to $K$, since knot equivalence is transitive, and vice versa. So $K$ and $K'$ have exactly the same set of diagrams, and hence the same minimum number of crossings.
+\end{proof}
+
+\begin{example}
+The unknot has crossing number $0$, the trefoil knot three and the figure eight knot four. In particular, the crossing number is used for knot tabulation, in the sense that the knots are indexed by their crossing number, with a subscript to differentiate between non-equivalent knots with the same number of crossings. 
+\end{example}
+
+\begin{remark}
+An open question related to the crossing number asks if the crossing number is additive when taking knot sums (a knot sum of two knots is computed by finding a rectangle in the plane in which the two knots are embedded into such that one pair of sides are arcs along each knot which is otherwise disjoint from the knot and then joining the two knots by deleting these arcs and adding the arcs that form the other pair of the rectangle).
+\end{remark}
+
+
+
+
+\section{Tricolorability}
+A second knot invariant is the tricolorability of a knot. In particular, we have not shown that any knot is different from the unknot. Tricolorabiliity is a property which actually allows us to show otherwise. So we define what it is first:
+\begin{definition}[Tricolorability]
+A knot is tricolorable if every knot diagram of any equivalent knot admits a coloring of its arc such that all the arcs can be colored with one of three colors with the condition that at each crossing, one of the following occurs:
+\begin{enumerate}
+\item{Only one color is used.}
+\item{Three different colors come together.}
+\end{enumerate} 
+In addition, to prevent trivial coloring, at least two colors must be used.
+\end{definition}
+
+\begin{example}
+Again consider the trefoil. This is actually a tricolorable knot as we have the following tricoloring: 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.2, line width=1.5pt]
+  \draw[blue]
+    (-0.86,0.39) .. controls (-0.80,0.61) and (-0.72,0.90) .. (-0.64,1.06) .. controls (-0.53,1.27) and (-0.40,1.41) .. (-0.24,1.48)
+    .. controls (-0.08,1.55) and (0.15,1.54) .. (0.32,1.46) .. controls (0.49,1.38) and (0.65,1.18) .. (0.76,1.00)
+    .. controls (0.87,0.82) and (0.96,0.60) .. (1.01,0.40) .. controls (1.06,0.20) and (1.06,-0.03) .. (1.05,-0.20)
+    .. controls (1.04,-0.37) and (1.00,-0.49) .. (0.94,-0.62) .. controls (0.88,-0.75) and (0.78,-0.86) .. (0.66,-0.96)
+    .. controls (0.54,-1.06) and (0.38,-1.14) .. (0.24,-1.20) .. controls (0.14,-1.24) and (0.04,-1.28) .. (-0.06,-1.31);
+  \draw[green]
+    (-0.06,-1.31) .. controls (-0.11,-1.32) and (-0.15,-1.33) .. (-0.20,-1.34) .. controls (-0.35,-1.37) and (-0.48,-1.38) .. (-0.64,-1.37)
+    .. controls (-0.80,-1.36) and (-1.02,-1.35) .. (-1.16,-1.28) .. controls (-1.30,-1.21) and (-1.40,-1.09) .. (-1.46,-0.96)
+    .. controls (-1.52,-0.83) and (-1.53,-0.67) .. (-1.50,-0.52) .. controls (-1.47,-0.37) and (-1.39,-0.19) .. (-1.28,-0.04)
+    .. controls (-1.17,0.11) and (-0.99,0.27) .. (-0.84,0.40) .. controls (-0.69,0.53) and (-0.51,0.65) .. (-0.36,0.72)
+    .. controls (-0.21,0.79) and (-0.09,0.81) .. (0.04,0.81) .. controls (0.17,0.81) and (0.32,0.77) .. (0.44,0.73)
+    .. controls (0.56,0.69) and (0.61,0.67) .. (0.76,0.54) .. controls (0.83,0.48) and (0.93,0.38) .. (1.03,0.28);
+  \draw[red]
+    (1.03,0.28) .. controls (1.14,0.17) and (1.25,0.05) .. (1.32,-0.04) .. controls (1.45,-0.22) and (1.51,-0.35) .. (1.54,-0.52)
+    .. controls (1.57,-0.69) and (1.58,-0.90) .. (1.52,-1.04) .. controls (1.46,-1.18) and (1.34,-1.29) .. (1.20,-1.36)
+    .. controls (1.06,-1.43) and (0.85,-1.46) .. (0.68,-1.46) .. controls (0.51,-1.46) and (0.33,-1.43) .. (0.16,-1.38)
+    .. controls (-0.01,-1.33) and (-0.21,-1.26) .. (-0.36,-1.16) .. controls (-0.51,-1.06) and (-0.67,-0.91) .. (-0.76,-0.76)
+    .. controls (-0.85,-0.61) and (-0.91,-0.44) .. (-0.93,-0.28) .. controls (-0.95,-0.12) and (-0.95,-0.02) .. (-0.90,0.20)
+    .. controls (-0.89,0.25) and (-0.87,0.32) .. (-0.86,0.39);
+  \begin{scope} \clip (1.03,0.28) circle (0.12);
+    \draw[white, line width=6pt] (0.76,1.00) .. controls (0.87,0.82) and (0.96,0.60) .. (1.01,0.40) .. controls (1.06,0.20) and (1.06,-0.03) .. (1.05,-0.20) .. controls (1.04,-0.37) and (1.00,-0.49) .. (0.94,-0.62);
+    \draw[blue] (0.76,1.00) .. controls (0.87,0.82) and (0.96,0.60) .. (1.01,0.40) .. controls (1.06,0.20) and (1.06,-0.03) .. (1.05,-0.20) .. controls (1.04,-0.37) and (1.00,-0.49) .. (0.94,-0.62); \end{scope}
+  \begin{scope} \clip (-0.06,-1.31) circle (0.12);
+    \draw[white, line width=6pt] (0.68,-1.46) .. controls (0.51,-1.46) and (0.33,-1.43) .. (0.16,-1.38) .. controls (-0.01,-1.33) and (-0.21,-1.26) .. (-0.36,-1.16) .. controls (-0.51,-1.06) and (-0.67,-0.91) .. (-0.76,-0.76);
+    \draw[red] (0.68,-1.46) .. controls (0.51,-1.46) and (0.33,-1.43) .. (0.16,-1.38) .. controls (-0.01,-1.33) and (-0.21,-1.26) .. (-0.36,-1.16) .. controls (-0.51,-1.06) and (-0.67,-0.91) .. (-0.76,-0.76); \end{scope}
+  \begin{scope} \clip (-0.86,0.39) circle (0.12);
+    \draw[white, line width=6pt] (-1.50,-0.52) .. controls (-1.47,-0.37) and (-1.39,-0.19) .. (-1.28,-0.04) .. controls (-1.17,0.11) and (-0.99,0.27) .. (-0.84,0.40) .. controls (-0.69,0.53) and (-0.51,0.65) .. (-0.36,0.72);
+    \draw[green] (-1.50,-0.52) .. controls (-1.47,-0.37) and (-1.39,-0.19) .. (-1.28,-0.04) .. controls (-1.17,0.11) and (-0.99,0.27) .. (-0.84,0.40) .. controls (-0.69,0.53) and (-0.51,0.65) .. (-0.36,0.72); \end{scope}
+\end{tikzpicture}
+\caption{A tricoloring of the trefoil.}
+\end{figure}
+\end{example}
+
+\begin{proposition}
+Tricolorability is a knot invariant. 
+\end{proposition}
+\begin{proof}
+It suffices to prove that each Reidemeister move preserves tricolorability. Indeed, we consider each Reidemeister move separately:
+\begin{figure}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+\makecell{\textbf{Reidemeister Move I}\\ \textbf{is tricolorable.}} &
+\makecell{\textbf{Reidemeister Move II}\\ \textbf{is tricolorable.}} &
+\makecell{\textbf{Reidemeister Move III}\\ \textbf{is tricolorable.}} \\
+\hline
+\begin{tikzpicture}[scale=0.55, line width=0.8pt, red, baseline=(current bounding box.center)]
+  \def\La{(0,1.6) -- (0,0.6) .. controls (0,0.1) and (0.3,-0.4) .. (0.75,-0.4)
+    to[out=0,in=-90] (1.15,0)}
+  \def\Lb{(1.15,0) to[out=90,in=0] (0.75,0.4) .. controls (0.3,0.4) and (0,-0.1) .. (0,-0.6)
+    -- (0,-1.6)}
+  \path (0,-1.9) -- (0,1.9);
+  \draw \La; \draw \Lb;
+  \begin{scope} \clip (0.152,0) circle (0.2);
+    \draw[white, line width=4pt] \La; \draw \La; \end{scope}
+  \draw[black, -{Stealth}] (1.7,0) -- (2.7,0);
+  \draw (3.3,1.6) -- (3.3,-1.6);
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=0.55, line width=0.8pt, baseline=(current bounding box.center)]
+  \def\Bu{(0.55,1.6) .. controls (0.2,1.1) and (0,0.6) .. (0,0)
+    .. controls (0,-0.6) and (0.2,-1.1) .. (0.55,-1.6)}
+  \path (0,-1.9) -- (0,1.9);
+  \draw[red] (0,1.6) -- (0,-1.6);
+  \draw[blue] (0.8,1.6) -- (0.8,-1.6);
+  \draw[-{Stealth}] (1.5,0) -- (2.7,0);
+  \begin{scope}[xshift=3.2cm]
+    \draw[red] (0,1.6) .. controls (0.1,1.46) and (0.19,1.32) .. (0.275,1.144);
+    \draw[green] (0.275,1.144) .. controls (0.45,0.8) and (0.55,0.4) .. (0.55,0)
+      .. controls (0.55,-0.4) and (0.45,-0.8) .. (0.275,-1.144);
+    \draw[red] (0.275,-1.144) .. controls (0.19,-1.32) and (0.1,-1.46) .. (0,-1.6);
+    \draw[blue] \Bu;
+    \foreach \y in {1.144,-1.144} {
+      \begin{scope} \clip (0.275,\y) circle (0.15);
+        \draw[white, line width=4pt] \Bu; \draw[blue] \Bu; \end{scope}}
+  \end{scope}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=0.55, line width=0.8pt, baseline=(current bounding box.center)]
+  \def\Va{(0,1.65) -- (0,0.85) to[out=-90,in=90] (-0.55,0) to[out=-90,in=90] (0,-0.85) -- (0,-1.65)}
+  \def\Vb{(0,1.65) -- (0,0.85) to[out=-90,in=90] (0.55,0) to[out=-90,in=90] (0,-0.85) -- (0,-1.65)}
+  \path (0,-1.9) -- (0,1.9);
+  \draw[red]   (-1.6,-1.6) -- (-0.356,-0.356);
+  \draw[green] (-0.356,-0.356) -- (1.6,1.6);
+  \draw[green] (-1.6,1.6) -- (-0.356,0.356);
+  \draw[red]   (-0.356,0.356) -- (0,0);
+  \draw[blue]  (0,0) -- (1.6,-1.6);
+  \draw[blue] \Va;
+  \foreach \p/\o/\c in {{(-0.356,0.356)}/\Va/blue, {(-0.356,-0.356)}/\Va/blue,
+                        {(0,0)}/{(-0.356,-0.356) -- (1.6,1.6)}/green} {
+    \begin{scope} \clip \p circle (0.17);
+      \draw[white, line width=4pt] \o; \draw[\c] \o; \end{scope}}
+  \draw[-{Stealth}] (2.0,0) -- (3.0,0);
+  \begin{scope}[xshift=5cm]
+    \draw[red]   (-1.6,-1.6) -- (0.356,0.356);
+    \draw[green] (0.356,0.356) -- (1.6,1.6);
+    \draw[green] (-1.6,1.6) -- (0,0);
+    \draw[blue]  (0,0) -- (1.6,-1.6);
+    \draw[blue] \Vb;
+    \foreach \p/\o/\c in {{(0.356,0.356)}/\Vb/blue, {(0.356,-0.356)}/\Vb/blue,
+                          {(0,0)}/{(-1.6,-1.6) -- (0.356,0.356)}/red} {
+      \begin{scope} \clip \p circle (0.17);
+        \draw[white, line width=4pt] \o; \draw[\c] \o; \end{scope}}
+  \end{scope}
+\end{tikzpicture}
+\\
+\hline
+\end{tabular}
+\caption{Each Reidemeister move preserves tricolorability.}
+\end{figure}
+Note that we have two cases for Move 2, either the arcs are different color as pictured, or they are all the same color in which case it's trivial to see tricolorability. For Move 3, there are several cases but all of them are resolved using the same argument as pictured. 
+
+Thus, as all Reidemeister moves preserve tricolorability, we conclude that this is a knot invariant.
+\end{proof}
+
+\begin{corollary}
+The trefoil knot is not the unknot, as the trefoil is tricolorable while the unknot is not. In particular, there are more knots than just the unknot.
+\end{corollary}
+
+\begin{remark}
+As tricolorability is only a binary classification, it is a relatively weak invariant. So we move on to discuss some much more powerful knot invariants, to be exact the knot group and the knot polynomial.
+\end{remark}
+
+
+
+\section{Knot groups}
+\begin{definition}[Knot Group]
+The knot group of a knot $K$ is defined to be the fundamental group of the complement of $K$, ie $\pi_1(\R^3 \setminus K)$.
+\end{definition}
+
+\begin{proposition}
+If $K$ and $K'$ are equivalent knots, then their knot groups are isomorphic.
+\end{proposition}
+\begin{proof}
+This is straightforward as the ambient isotopy between $K$ and $K'$ provides us with a homeomorphism $\R^3 \setminus K$ to $\R^3 \setminus K'$, and we know that homeomorphic spaces have isomorphic fundamental groups.
+\end{proof}
+
+\begin{remark}
+There is actually an algorithmic method for computing the knot group of a knot introduced by Wirtinger in 1904. This algorithm for writing down a presentation of a knot group is called the Wirtinger presentation. 
+\end{remark}
+
+\subsection{Wirtinger Presentation}
+Here is how the algorithm works: Suppose we have an oriented knot diagram of a knot $K$ with arcs labelled $\alpha_1, \ldots, \alpha_n$, and each $\alpha_i$ is connected to $\alpha_{i-1}$ and $\alpha_{i+1}$ by undercrossing arcs and the orientation agrees with the subscripts. Suppose we also have the knot diagram to be "mostly planar" on the $xy$-plane in $\R^3$ (in the sense that everything is planar except for small neighborhoods around each undercrossing) and the base point to be $(0,0,1)$.
+
+It follows that the knot group $\pi_1(\R^3-K)$ is generated by loops which pass under the arcs, and we orient the generators $x_i$'s so that the generators pass from right to left underneath $\alpha_i$, then at each crossing, we must have one of the following cases: 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.45, >={Stealth[length=4pt]}]
+  % left case
+  \draw[line width=2.5pt, -{Stealth[length=10pt]}] (0,-4.4) -- (0,4.5);
+  \draw[line width=2.5pt] (-6.3,0) -- (-0.85,0);
+  \draw[line width=2.5pt] (-6.65,0.35) -- (-6.3,0) -- (-6.65,-0.35);
+  \draw[line width=2.5pt, -{Stealth[length=10pt]}] (0.95,0) -- (6,0);
+  \node at (1.1,4.2) {$\alpha_k$};
+  \node at (-5.8,-0.8) {$\alpha_i$};
+  \node at (6.2,-0.9) {$\alpha_{i+1}$};
+  \draw (1.35,1.6) -- (0.35,1.6);  \draw[->] (-0.15,1.6) -- (-1.2,1.6);
+  \draw (1.3,-1.8) -- (0.3,-1.8);  \draw[->] (-0.3,-1.8) -- (-1.25,-1.8);
+  \draw[->] (-1.45,0.3) -- (-1.45,1.45);
+  \draw[->] (1.5,0.3) -- (1.5,1.45);
+  \draw (-1.5,-0.4) -- (-1.5,-1.6);
+  \draw (1.45,-0.4) -- (1.45,-1.6);
+  \node at (0.9,2.05) {$x_k$};
+  \node at (0.9,-2.35) {$x_k$};
+  \node at (-1.95,-0.8) {$x_i$};
+  \node at (2.3,-0.8) {$x_{i+1}$};
+  \node at (0,-6) {$r_i:\ x_kx_i = x_{i+1}x_k$};
+  % right case
+  \begin{scope}[xshift=15cm]
+  \draw[line width=2.5pt, -{Stealth[length=10pt]}] (0,4.4) -- (0,-4.7);
+  \draw[line width=2.5pt] (-5.75,0) -- (-1.0,0);
+  \draw[line width=2.5pt] (-6.1,0.35) -- (-5.75,0) -- (-6.1,-0.35);
+  \draw[line width=2.5pt, -{Stealth[length=10pt]}] (0.9,0) -- (5.85,0);
+  \node at (1.1,4.1) {$\alpha_k$};
+  \node at (-5.3,-0.8) {$\alpha_i$};
+  \node at (6.0,-0.9) {$\alpha_{i+1}$};
+  \draw (-1.7,2.2) -- (-0.4,2.2);  \draw[->] (0.4,2.2) -- (1.7,2.2);
+  \draw (-1.85,-2.0) -- (-0.4,-2.0);  \draw[->] (0.4,-2.0) -- (1.6,-2.0);
+  \draw[->] (-1.95,0.4) -- (-1.95,1.9);
+  \draw[->] (1.75,0.4) -- (1.75,1.9);
+  \draw (-1.95,-0.35) -- (-1.95,-1.7);
+  \draw (1.75,-0.4) -- (1.75,-1.65);
+  \node at (0.9,2.65) {$x_k$};
+  \node at (0.9,-2.6) {$x_k$};
+  \node at (-2.45,-0.8) {$x_i$};
+  \node at (2.6,-0.9) {$x_{i+1}$};
+  \node at (0,-6) {$x_ix_k = x_kx_{i+1}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two types of crossing and their Wirtinger relations.}
+\end{figure}
+In particular, this gives us that each relation $r_i$ must be of the form $x_kx_i = x_{i+1}x_k$ or $x_ix_k = x_kx_{i+1}$. This gives us the following theorem:
+\begin{theorem}
+$\pi_1(\R^3 \setminus K ) = \langle x_1, \ldots, x_n \mid r_1, \ldots, r_n \rangle$.
+\end{theorem}
+\begin{proof}
+Sketch of proof: One can split $\R^3$ into the upper half of the space in which most of the knot lives, and the lower half in which only the undercrossings live. We can then apply Seifert-van Kampen to this space after checking that the conditions hold. For the full proof, see Stillwell \cite{stillwell}, Section 4.2.4.
+\end{proof}
+
+\begin{example}
+It is a standard result that the knot group of the trefoil knot is exactly $G = \langle a, b \mid a^2=b^3 \rangle$, though we didn't call it that. Indeed, we calculate it using Wirtinger presentation and verify that this method gives us the same fundamental group. Consider the diagram:
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1, line width=0.9pt, >={Stealth[length=5pt]}]
+  % generator loops (drawn first, so the knot passes over them)
+  \draw[->, line width=0.5pt] (-1.43,1.03) to[bend left=30] (-0.60,1.13);
+  \draw[->, line width=0.5pt] (-1.48,-0.03) to[bend left=30] (-1.68,0.62);
+  \draw[->, line width=0.5pt] (-0.43,0.92) to[bend left=30] (-0.35,0.32);
+  \draw[->, line width=0.5pt] (-0.43,0.00) to[bend left=30] (-1.17,-0.23);
+  \draw[->, line width=0.5pt] (0.68,1.15) to[bend left=30] (1.42,1.03);
+  \draw[->, line width=0.5pt] (0.25,0.30) to[bend left=30] (0.38,0.98);
+  \draw[->, line width=0.5pt] (1.67,0.60) to[bend left=30] (1.42,-0.07);
+  \draw[->, line width=0.5pt] (1.07,-0.23) to[bend left=30] (0.45,-0.03);
+  \draw[->, line width=0.5pt] (-0.73,-1.12) to[bend left=30] (-0.25,-0.53);
+  \draw[->, line width=0.5pt] (0.23,-0.53) to[bend left=30] (0.68,-1.07);
+  \draw[->, line width=0.5pt] (-0.27,-1.93) to[bend left=30] (-0.72,-1.37);
+  \draw[->, line width=0.5pt] (0.72,-1.35) to[bend left=30] (0.25,-1.93);
+  \foreach \p/\t in {{(-1.48,1.23)}/{$a_3^{-1}$}, {(-1.85,0.35)}/{$a_1$}, {(0.02,0.45)}/{$a_2^{-1}$}, {(-1.10,-0.47)}/{$a_3$}, {(1.55,1.17)}/{$a_3$}, {(0.13,1.00)}/{$a_2$}, {(1.93,0.57)}/{$a_2^{-1}$}, {(0.35,-0.28)}/{$a_1^{-1}$}, {(-0.43,-0.35)}/{$a_3^{-1}$}, {(0.93,-0.97)}/{$a_1$}, {(-0.82,-1.87)}/{$a_1^{-1}$}, {(0.62,-1.90)}/{$a_2$}}
+    \node[font=\footnotesize] at \p {\t};
+  % knot
+  \draw[white, line width=3pt] plot[smooth cycle, tension=0.6] coordinates {
+    (0.00,2.40) (0.53,2.23) (0.83,1.70) (0.95,1.00) (0.94,0.03) (0.70,-0.50)
+    (0.33,-0.97) (-0.37,-1.47) (-1.27,-1.72) (-1.97,-1.57) (-2.22,-0.97) (-2.00,-0.33)
+    (-1.50,0.17) (-0.47,0.65) (0.17,0.73) (0.57,0.68) (1.33,0.30) (1.90,-0.27)
+    (2.20,-0.97) (2.07,-1.53) (1.40,-1.73) (0.73,-1.60) (0.23,-1.37) (-0.37,-0.93)
+    (-0.80,-0.33) (-0.93,0.20) (-0.95,1.00) (-0.77,1.73) (-0.43,2.22)};
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (0.00,2.40) (0.53,2.23) (0.83,1.70) (0.95,1.00) (0.94,0.03) (0.70,-0.50)
+    (0.33,-0.97) (-0.37,-1.47) (-1.27,-1.72) (-1.97,-1.57) (-2.22,-0.97) (-2.00,-0.33)
+    (-1.50,0.17) (-0.47,0.65) (0.17,0.73) (0.57,0.68) (1.33,0.30) (1.90,-0.27)
+    (2.20,-0.97) (2.07,-1.53) (1.40,-1.73) (0.73,-1.60) (0.23,-1.37) (-0.37,-0.93)
+    (-0.80,-0.33) (-0.93,0.20) (-0.95,1.00) (-0.77,1.73) (-0.43,2.22)};
+  \foreach \c/\L in {
+    {(0.97,0.51)}/{(-0.47,0.65) (0.17,0.73) (0.57,0.68) (1.33,0.30) (1.90,-0.27) (2.20,-0.97)},
+    {(0.01,-1.23)}/{(0.94,0.03) (0.70,-0.50) (0.33,-0.97) (-0.37,-1.47) (-1.27,-1.72) (-1.97,-1.57)},
+    {(-0.95,0.46)}/{(-0.37,-0.93) (-0.80,-0.33) (-0.93,0.20) (-0.95,1.00) (-0.77,1.73) (-0.43,2.22)}} {
+    \begin{scope} \clip \c circle (0.10);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  % orientation
+  \foreach \a in {{(-0.080,2.399) -- (0.020,2.400)}, {(-0.080,0.726) -- (0.020,0.728)}, {(0.723,-0.463) -- (0.671,-0.548)}, {(-0.661,-0.570) -- (-0.714,-0.486)}, {(-2.089,-1.439) -- (-2.132,-1.349)}, {(2.188,-1.338) -- (2.146,-1.429)}}
+    \draw[-{Stealth[length=7pt]}] \a;
+  \node at (-0.03,2.62) {$\alpha_3$}; \node at (-2.40,-1.32) {$\alpha_1$}; \node at (2.42,-1.40) {$\alpha_2$};
+  \node at (-1.27,0.65) {$X$}; \node at (1.18,0.70) {$Y$}; \node at (0.00,-1.67) {$Z$};
+\end{tikzpicture}
+\caption{Wirtinger generators and relations for the trefoil (after \cite[Fig.~163]{stillwell}).}
+\end{figure}
+ Indeed, we have the equations $x_1 x_3^{-1} x_2^{-1}x_3 = 1$ at $X$, $x_3x_2^{-1}x_1^{-1}x_2=1$ at $Y$ and $x_2x_1^{-1}x_3^{-1}x_1=1$ at $Z$. Solving for $x_1$ in the first equation and plugging it into the other two equations yields $x_2x_3x_2=x_3x_2x_3$, so we have $(x_2x_3x_2)^2= (x_3x_2x_3)(x_2x_3x_2)=(x_3x_2)^3$, so take $a=x_2x_3x_2$ and $b=x_3x_2$ and we see that $a^2=b^3$. In particular, $x_2=ab^{-1}, x_3=b^2a^{-1}$ so $a,b$ are in fact generators, and we conclude that $G=\langle a,b \mid a^2=b^3 \rangle$, which matches up with the calculations we did beforehand.
+\end{example}
+
+
+
+\section{Knot polynomials}
+The last knot invariant is actually a class of invariants called knot polynomials, as there are actually multiple different (Laurent) polynomials which can be defined on a knot, each with its own properties. In particular, these are some of the most successful ways to tell knots apart. 
+
+We only define and give examples of the Alexander-Conway polynomial, only briefly touching on some of the other ones.
+
+\subsection{Alexander-Conway Polynomial}
+\begin{remark}
+The Alexander polynomial was the very first polynomial for knots invented in 1928 by James Alexander II, and it was shown by Conway that it can be computed using some rather simple rules. Before we define the Alexander-Conway polynomial though, we first need to define what a skein relation is.
+\end{remark}
+
+\begin{definition}[Skein Relation]
+A skein relation is a relationship between the values of a knot polynomial on a collection of three oriented links which are identical except at a fixed crossing. In other words, given the following labelling of a link which is identical everywhere else, 
+\begin{center}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8, line width=1pt, >={Latex[length=9pt, width=7pt]}]
+  % L_+
+  \draw[->] (-0.8,-0.8) -- (0.8,0.8);
+  \draw (0.8,-0.8) -- (0.17,-0.17);
+  \draw[->] (-0.17,0.17) -- (-0.8,0.8);
+  \node at (0,-1.4) {$L_+$};
+  % L_0
+  \begin{scope}[xshift=3cm]
+    \draw[->] (-0.5,-0.8) .. controls (-0.1,-0.35) and (-0.1,0.25) .. (-0.45,0.8);
+    \draw[->] (0.5,-0.8) .. controls (0.1,-0.35) and (0.1,0.25) .. (0.45,0.8);
+    \node at (0,-1.4) {$L_0$};
+  \end{scope}
+  % L_-
+  \begin{scope}[xshift=6cm]
+    \draw[->] (0.8,-0.8) -- (-0.8,0.8);
+    \draw (-0.8,-0.8) -- (-0.17,-0.17);
+    \draw[->] (0.17,0.17) -- (0.8,0.8);
+    \node at (0,-1.4) {$L_-$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The three diagrams $L_+$, $L_0$ and $L_-$ in a skein relation.}
+\end{figure}
+\end{center}
+there is a fixed function $F$ such that $F(f_{L_-}, f_{L_0}, f_{L_+})=0$ for every such triple of diagrams and their polynomials.
+\end{definition}
+
+With this in mind, we can now define how to compute the Alexander polynomial.
+\begin{definition}[Alexander-Conway Polynomial]
+The Alexander-Conway polynomial denoted $\nabla(x)$ is defined by the following rules:
+\begin{enumerate}
+\item{$\nabla(O)=1$, where $O$ is the unknot.}
+\item{$\nabla_{L_+}(x)-\nabla_{L_-}(x)= x \nabla_{L_0}(x)$.}
+\end{enumerate}
+The Alexander polynomial which was discovered by Alexander, denoted $\Delta(x)$, is just a reparametrization of the Conway polynomial given by $\Delta(t^2)=\nabla(t-t^{-1})$.
+\end{definition}
+
+\begin{proposition}
+These two rules are sufficient to ensure that the Alexander-Conway polynomial exists and is invariant under Reidemeister moves (so is unique for equivalent knots), the proof is omitted.
+\end{proposition}
+
+\begin{example}
+Let us calculate the Alexander-Conway polynomial of the trefoil knot. Indeed, by the above rules, we have that 
+\begin{center}
+\begin{figure}[H]
+\centering
+$\displaystyle
+\begin{array}{ccccc}
+\nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt, baseline={(0,0)}]
+  \draw[gray, dashed, line width=0.4pt] (0.68,0.24) circle (0.7);
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (0.66,0.72) (0.44,1.20) (0.00,1.40) (-0.48,1.24) (-0.70,0.80) (-0.62,-0.12)
+    (-0.36,-0.56) (0.44,-1.20) (0.92,-1.30) (1.34,-0.96) (1.40,-0.40) (1.12,0.02)
+    (0.24,0.35) (-0.36,0.32) (-1.08,0.02) (-1.44,-0.56) (-1.28,-1.08) (-0.80,-1.28)
+    (-0.36,-1.16) (0.28,-0.66) (0.58,-0.16)};
+  \foreach \c/\L in {
+    {(-0.68,0.23)}/{(1.12,0.02) (0.24,0.35) (-0.36,0.32) (-1.08,0.02) (-1.44,-0.56) (-1.28,-1.08)},
+    {(0.02,-0.89)}/{(-0.70,0.80) (-0.62,-0.12) (-0.36,-0.56) (0.44,-1.20) (0.92,-1.30) (1.34,-0.96)},
+    {(0.65,0.23)}/{(-0.36,-1.16) (0.28,-0.66) (0.58,-0.16) (0.66,0.72) (0.44,1.20) (0.00,1.40)}} {
+    \begin{scope} \clip \c circle (0.12);
+      \draw[white, line width=4pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=5pt]}] (0.67,0.53) -- (0.67,0.64);
+  \draw[-{Stealth[length=5pt]}] (0.31,0.34) -- (0.20,0.36);
+\end{tikzpicture}}}\right) & - & \nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt, baseline={(0,0)}]
+  \draw[gray, dashed, line width=0.4pt] (0.68,0.24) circle (0.7);
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (0.66,0.72) (0.44,1.20) (0.00,1.40) (-0.48,1.24) (-0.70,0.80) (-0.62,-0.12)
+    (-0.36,-0.56) (0.44,-1.20) (0.92,-1.30) (1.34,-0.96) (1.40,-0.40) (1.12,0.02)
+    (0.24,0.35) (-0.36,0.32) (-1.08,0.02) (-1.44,-0.56) (-1.28,-1.08) (-0.80,-1.28)
+    (-0.36,-1.16) (0.28,-0.66) (0.58,-0.16)};
+  \foreach \c/\L in {
+    {(-0.68,0.23)}/{(1.12,0.02) (0.24,0.35) (-0.36,0.32) (-1.08,0.02) (-1.44,-0.56) (-1.28,-1.08)},
+    {(0.02,-0.89)}/{(-0.70,0.80) (-0.62,-0.12) (-0.36,-0.56) (0.44,-1.20) (0.92,-1.30) (1.34,-0.96)},
+    {(0.65,0.23)}/{(1.34,-0.96) (1.40,-0.40) (1.12,0.02) (0.24,0.35) (-0.36,0.32) (-1.08,0.02)}} {
+    \begin{scope} \clip \c circle (0.12);
+      \draw[white, line width=4pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=5pt]}] (0.67,0.53) -- (0.67,0.64);
+  \draw[-{Stealth[length=5pt]}] (0.31,0.34) -- (0.20,0.36);
+\end{tikzpicture}}}\right) & = & x\,\nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt, baseline={(0,0)}]
+  \draw[gray, dashed, line width=0.4pt] (0.68,0.24) circle (0.7);
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (0.80,0.56) (0.44,1.20) (0.00,1.40) (-0.48,1.24) (-0.70,0.80) (-0.62,-0.12)
+    (-0.36,-0.56) (0.44,-1.20) (0.92,-1.30) (1.34,-0.96) (1.40,-0.40) (1.20,0.00)};
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (0.24,0.35) (-0.36,0.32) (-1.08,0.02) (-1.44,-0.56) (-1.28,-1.08) (-0.80,-1.28)
+    (-0.36,-1.16) (0.28,-0.66) (0.54,-0.20) (0.46,0.20)};
+  \foreach \c/\L in {
+    {(-0.68,0.23)}/{(0.46,0.20) (0.24,0.35) (-0.36,0.32) (-1.08,0.02) (-1.44,-0.56) (-1.28,-1.08)},
+    {(0.02,-0.89)}/{(-0.70,0.80) (-0.62,-0.12) (-0.36,-0.56) (0.44,-1.20) (0.92,-1.30) (1.34,-0.96)}} {
+    \begin{scope} \clip \c circle (0.12);
+      \draw[white, line width=4pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=5pt]}] (0.77,0.61) -- (0.72,0.71);
+  \draw[-{Stealth[length=5pt]}] (0.29,0.35) -- (0.18,0.36);
+\end{tikzpicture}}}\right)\\[6pt]
+? & - & 1 & = & x\cdot x
+\end{array}
+$
+\caption{The skein relation applied at the circled crossing of the trefoil.}
+\end{figure}
+\end{center}
+The middle knot is just the circle, so is equal to $1$. The right knot is the Hopf link, and we need to compute this. We have the following skein relation: 
+\begin{center}
+\begin{figure}[H]
+\centering
+$\displaystyle
+\begin{array}{ccccc}
+\nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt]
+  \draw[gray, dashed, line width=0.4pt] (0,0.75) circle (0.6);
+  \draw (-0.7,0) circle (1); \draw (0.7,0) circle (1);
+  \foreach \p/\c in {{(0,0.714)}/{(0.7,0)}, {(0,-0.714)}/{(-0.7,0)}} {
+    \begin{scope} \clip \p circle (0.15);
+      \draw[white, line width=4pt] \c circle (1); \draw \c circle (1); \end{scope}}
+  \draw[-{Stealth[length=5pt]}] (-0.7,0) ++(84:1) arc[start angle=84, end angle=100, radius=1];
+  \draw[-{Stealth[length=5pt]}] (0.7,0) ++(96:1) arc[start angle=96, end angle=80, radius=1];
+\end{tikzpicture}}}\right) & - & \nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt]
+  \draw[gray, dashed, line width=0.4pt] (0,0.75) circle (0.6);
+  \draw (-0.7,0) circle (1); \draw (0.7,0) circle (1);
+  \foreach \p/\c in {{(0,0.714)}/{(-0.7,0)}, {(0,-0.714)}/{(-0.7,0)}} {
+    \begin{scope} \clip \p circle (0.15);
+      \draw[white, line width=4pt] \c circle (1); \draw \c circle (1); \end{scope}}
+  \draw[-{Stealth[length=5pt]}] (-0.7,0) ++(84:1) arc[start angle=84, end angle=100, radius=1];
+  \draw[-{Stealth[length=5pt]}] (0.7,0) ++(96:1) arc[start angle=96, end angle=80, radius=1];
+\end{tikzpicture}}}\right) & = & x\,\nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt]
+  \draw[gray, dashed, line width=0.4pt] (0,0.75) circle (0.6);
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (-0.87,0.98) (-1.47,0.64) (-1.70,0.00) (-1.47,-0.64) (-0.87,-0.98) (-0.20,-0.87)
+    (0.14,-0.45) (0.13,0.20) (0.15,0.65) (0.30,0.93) (0.53,0.98) (1.20,0.87)
+    (1.64,0.34) (1.64,-0.34) (1.20,-0.87) (0.53,-0.98) (0.13,-0.82) (-0.13,-0.45)
+    (-0.13,0.20) (-0.15,0.65) (-0.30,0.93)};
+  \foreach \c/\L in {
+    {(0.01,-0.70)}/{(-0.87,-0.98) (-0.20,-0.87) (0.14,-0.45) (0.13,0.20) (0.15,0.65) (0.30,0.93)}} {
+    \begin{scope} \clip \c circle (0.12);
+      \draw[white, line width=4pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=5pt]}] (-0.31,0.94) -- (-0.42,0.97);
+  \draw[-{Stealth[length=5pt]}] (0.31,0.97) -- (0.42,0.98);
+\end{tikzpicture}}}\right)\\[6pt]
+? & - & 0 & = & x\cdot 1
+\end{array}
+$
+\caption{The skein relation applied at a crossing of the Hopf link.}
+\end{figure}
+\end{center}
+The right knot is equivalent with a circle, and the middle link is just two unlinked circles, which we still need to compute its Alexander-Conway polynomial. This has 
+\begin{center}
+\begin{figure}[H]
+\centering
+$\displaystyle
+\begin{array}{ccccc}
+x\,\nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt]
+  \draw[gray, dashed, line width=0.4pt] (0,0) circle (0.74);
+  \draw (-0.86,0) circle (0.63); \draw (0.86,0) circle (0.63);
+  \draw[-{Stealth[length=5pt]}] (-0.86,0) ++(20:0.63) arc[start angle=20, end angle=40, radius=0.63];
+  \draw[-{Stealth[length=5pt]}] (0.86,0) ++(160:0.63) arc[start angle=160, end angle=140, radius=0.63];
+\end{tikzpicture}}}\right) & = & \nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt]
+  \draw[gray, dashed, line width=0.4pt] (0,0) circle (0.74);
+  \draw plot[domain=0:360, samples=120, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+  \begin{scope} \clip (0,0) circle (0.15);
+    \draw[white, line width=4pt] plot[domain=75:105, samples=20, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+    \draw plot[domain=75:105, samples=20, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)}); \end{scope}
+  \draw[-{Stealth[length=5pt]}] plot[domain=72:62, samples=6, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+  \draw[-{Stealth[length=5pt]}] plot[domain=252:242, samples=6, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+\end{tikzpicture}}}\right) & - & \nabla\left(\vcenter{\hbox{\begin{tikzpicture}[scale=0.55, line width=0.8pt]
+  \draw[gray, dashed, line width=0.4pt] (0,0) circle (0.74);
+  \draw plot[domain=0:360, samples=120, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+  \begin{scope} \clip (0,0) circle (0.15);
+    \draw[white, line width=4pt] plot[domain=255:285, samples=20, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+    \draw plot[domain=255:285, samples=20, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)}); \end{scope}
+  \draw[-{Stealth[length=5pt]}] plot[domain=72:62, samples=6, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+  \draw[-{Stealth[length=5pt]}] plot[domain=252:242, samples=6, smooth] ({1.6*cos(\x)/(1+sin(\x)^2)},{1.6*sin(\x)*cos(\x)/(1+sin(\x)^2)});
+\end{tikzpicture}}}\right)\\[6pt]
+x\cdot(?) & = & 1 & - & 1
+\end{array}
+$
+\caption{The skein relation applied at the crossing of a one-crossing diagram of the unknot.}
+\end{figure}
+\end{center}
+We can finally conclude that the Alexander-Conway polynomial of the trefoil is $\nabla_{\text{trefoil}}(x)=1+x^2$, and its Alexander polynomial is $\Delta_{\text{trefoil}}(x)=x^{-1}-1+x$. 
+\end{example}
+
+\begin{remark}
+Note that in order to compute the above polynomial, we repeatedly chose a crossing and then applied skein relations to obtain two simpler links. Technically, we do not know if this process will terminate with trivial loops, but it does, so this process will always work and in particular, the Alexander-Conway polynomial can be computed for all knots. We call a tree of such links a resolving tree, with the original link at the top and the bottom being all trivial links that result from repeatedly applying the skein relation. 
+
+As an example, the resolving tree of the trefoil knot is:
+\begin{center}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.75, line width=1.2pt]
+  % top: trefoil
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (6.33,-1.18) (6.90,-1.15) (7.40,-1.33) (7.60,-1.73) (7.47,-2.20) (7.13,-2.43)
+    (6.80,-2.32) (6.50,-2.00) (6.17,-1.60) (6.03,-0.83) (6.40,-0.53) (6.90,-0.58)
+    (7.20,-0.97) (7.13,-1.50) (6.87,-2.00) (6.17,-2.37) (5.67,-2.07) (5.63,-1.57)
+    (5.80,-1.32)};
+  \foreach \c/\L in {
+    {(7.20,-1.22)}/{(6.40,-0.53) (6.90,-0.58) (7.20,-0.97) (7.13,-1.50) (6.87,-2.00) (6.17,-2.37)},
+    {(6.64,-2.17)}/{(7.47,-2.20) (7.13,-2.43) (6.80,-2.32) (6.50,-2.00) (6.17,-1.60) (6.03,-0.83)},
+    {(6.06,-1.23)}/{(5.67,-2.07) (5.63,-1.57) (5.80,-1.32) (6.33,-1.18) (6.90,-1.15) (7.40,-1.33)}} {
+    \begin{scope} \clip \c circle (0.10);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=6pt]}] (6.02,-1.00) -- (6.02,-0.88);
+  \draw[-{Stealth[length=6pt]}] (6.40,-1.17) -- (6.52,-1.15);
+  \draw[line width=0.7pt] (5.99,-1.22) circle (0.13);
+  % left: crossing changed (unknot)
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (3.18,-4.08) (3.75,-4.05) (4.25,-4.23) (4.45,-4.63) (4.32,-5.10) (3.98,-5.33)
+    (3.65,-5.22) (3.35,-4.90) (3.02,-4.50) (2.88,-3.73) (3.25,-3.43) (3.75,-3.48)
+    (4.05,-3.87) (3.98,-4.40) (3.72,-4.90) (3.02,-5.27) (2.52,-4.97) (2.48,-4.47)
+    (2.65,-4.22)};
+  \foreach \c/\L in {
+    {(4.05,-4.12)}/{(3.25,-3.43) (3.75,-3.48) (4.05,-3.87) (3.98,-4.40) (3.72,-4.90) (3.02,-5.27)},
+    {(3.49,-5.07)}/{(4.32,-5.10) (3.98,-5.33) (3.65,-5.22) (3.35,-4.90) (3.02,-4.50) (2.88,-3.73)},
+    {(2.91,-4.13)}/{(3.65,-5.22) (3.35,-4.90) (3.02,-4.50) (2.88,-3.73) (3.25,-3.43) (3.75,-3.48)}} {
+    \begin{scope} \clip \c circle (0.10);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=6pt]}] (2.87,-3.90) -- (2.87,-3.78);
+  \draw[-{Stealth[length=6pt]}] (2.46,-4.80) -- (2.46,-4.68);
+  % right: crossing smoothed (Hopf link)
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (9.60,-3.20) (10.13,-3.33) (10.37,-3.67) (10.33,-4.13) (10.17,-4.63) (9.90,-5.10)
+    (9.40,-5.20) (9.00,-4.90) (9.07,-4.43) (9.30,-3.97) (9.35,-3.47)};
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (9.80,-3.85) (10.20,-3.82) (10.57,-4.00) (10.80,-4.43) (10.60,-4.93) (10.13,-5.05)
+    (9.67,-4.92) (9.42,-4.50) (9.47,-4.07)};
+  \foreach \c/\L in {
+    {(10.38,-3.87)}/{(9.60,-3.20) (10.13,-3.33) (10.37,-3.67) (10.33,-4.13) (10.17,-4.63) (9.90,-5.10)},
+    {(9.97,-5.04)}/{(10.80,-4.43) (10.60,-4.93) (10.13,-5.05) (9.67,-4.92) (9.42,-4.50) (9.47,-4.07)}} {
+    \begin{scope} \clip \c circle (0.10);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=6pt]}] (9.57,-3.19) -- (9.69,-3.20);
+  \draw[-{Stealth[length=6pt]}] (9.64,-3.91) -- (9.75,-3.87);
+  \draw[line width=0.7pt] (10.37,-3.91) circle (0.13);
+  % bottom left: crossing changed (unlink)
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (6.35,-6.20) (6.88,-6.33) (7.12,-6.67) (7.08,-7.13) (6.92,-7.63) (6.65,-8.10)
+    (6.15,-8.20) (5.75,-7.90) (5.82,-7.43) (6.05,-6.97) (6.10,-6.47)};
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (6.55,-6.85) (6.95,-6.82) (7.32,-7.00) (7.55,-7.43) (7.35,-7.93) (6.88,-8.05)
+    (6.42,-7.92) (6.17,-7.50) (6.22,-7.07)};
+  \foreach \c/\L in {
+    {(7.13,-6.87)}/{(6.22,-7.07) (6.55,-6.85) (6.95,-6.82) (7.32,-7.00) (7.55,-7.43) (7.35,-7.93)},
+    {(6.72,-8.04)}/{(7.55,-7.43) (7.35,-7.93) (6.88,-8.05) (6.42,-7.92) (6.17,-7.50) (6.22,-7.07)}} {
+    \begin{scope} \clip \c circle (0.10);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=6pt]}] (5.84,-7.38) -- (5.89,-7.27);
+  \draw[-{Stealth[length=6pt]}] (6.39,-6.91) -- (6.50,-6.87);
+  % bottom right: crossing smoothed (unknot)
+  \draw plot[smooth cycle, tension=0.6] coordinates {
+    (11.38,-6.45) (11.88,-6.25) (12.38,-6.45) (12.50,-6.98) (12.85,-7.35) (12.87,-7.75)
+    (12.62,-8.08) (12.18,-8.19) (11.75,-8.05) (11.52,-7.72) (11.50,-7.38) (11.75,-7.15)
+    (12.12,-7.22) (12.23,-7.62) (12.02,-7.97) (11.65,-8.15) (11.05,-8.08) (10.87,-7.55)
+    (11.18,-7.05)};
+  \foreach \c/\L in {
+    {(11.83,-8.10)}/{(12.87,-7.75) (12.62,-8.08) (12.18,-8.19) (11.75,-8.05) (11.52,-7.72) (11.50,-7.38)}} {
+    \begin{scope} \clip \c circle (0.10);
+      \draw[white, line width=5pt] plot[smooth, tension=0.6] coordinates {\L};
+      \draw plot[smooth, tension=0.6] coordinates {\L}; \end{scope}}
+  \draw[-{Stealth[length=6pt]}] (11.24,-6.84) -- (11.27,-6.73);
+  \draw[-{Stealth[length=6pt]}] (11.49,-7.65) -- (11.48,-7.53);
+  % trivial links and arrows
+  \draw[line width=2pt] (1.0,-4.45) circle (0.48);
+  \node[scale=1.6] at (1.95,-4.25) {$=$};
+  \draw[line width=2pt] (2.95,-7.5) circle (0.48);
+  \draw[line width=2pt] (4.2,-7.5) circle (0.48);
+  \node[scale=1.6] at (5.2,-7.3) {$=$};
+  \node[scale=1.6] at (13.3,-7.3) {$=$};
+  \draw[line width=2pt] (14.25,-7.5) circle (0.48);
+  \foreach \a/\b in {{(5.55,-2.82)}/{(4.4,-3.95)}, {(7.72,-2.9)}/{(8.85,-4.0)}, {(8.85,-5.55)}/{(7.75,-6.65)}, {(10.05,-5.48)}/{(11.1,-6.55)}}
+    \draw[line width=1.5pt, -{Latex[length=12pt, width=9pt]}] \a -- \b;
+\end{tikzpicture}
+\caption{A resolving tree for the trefoil.}
+\end{figure}
+\end{center}
+\end{remark}
+
+\begin{remark}
+While the Alexander-Conway polynomial allows us to much easier differentiate between different knots, a shortcoming this knot polynomial has is that there exist non-trivial knots with Alexander-Conway polynomial equal to $1$. In other words, it is unable to distinguish all knots from the trivial knot, which differs from some of the other knot polynomials.
+\end{remark}
+
+\begin{remark}
+To close up these notes, I am going to briefly mention some other knot polynomials which I did not have the time to get to, the Jones polynomial and the HOMFLY polynomial to name some. Like the Alexander-Conway polynomial, these are also defined using skein relations, though of course different ones than the Alexander-Conway polynomial. Although the Alexander-Conway polynomial uses only 1 variable, there is nothing which forces the knot polynomial to only allow one variable; the HOMFLY (initials of its co-discoverers) is a 2 variable knot polynomial and actually has both the Jones and Alexander-Conway polynomial as a special case. 
+\end{remark}
+
+
+
+
+
+
+\newpage
+\begin{thebibliography}{9}
+
+\bibitem{adams}
+C.~C. Adams, \emph{The Knot Book: An Elementary Introduction to the Mathematical Theory of Knots}, W.~H. Freeman, 1994.
+
+\bibitem{crowellfox}
+R.~H. Crowell and R.~H. Fox, \emph{Introduction to Knot Theory}, Graduate Texts in Mathematics 57, Springer, 1977.
+
+\bibitem{stillwell}
+J. Stillwell, \emph{Classical Topology and Combinatorial Group Theory}, 2nd ed., Graduate Texts in Mathematics 72, Springer, 1993.
+
+\bibitem{rolfsen}
+D. Rolfsen, \emph{Knots and Links}, Publish or Perish, 1976.
+
+\bibitem{mim}
+Math in Moscow, Knot theory lecture notes, Lecture 1,
+\url{https://mathinmoscow.org/wp-content/uploads/Lec1.pdf}.
+
+\bibitem{adkisson}
+Adkisson, University of Chicago REU paper, 2015,
+\url{http://math.uchicago.edu/~may/REU2015/REUPapers/Adkisson.pdf}.
+
+\end{thebibliography}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}
