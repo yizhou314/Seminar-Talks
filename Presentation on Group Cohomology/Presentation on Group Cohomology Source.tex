@@ -1,0 +1,587 @@
+\documentclass{article}
+
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{fullpage}
+\usepackage{cancel}
+\usepackage{parskip}
+\usepackage{tikz-cd}
+\usepackage{comment}
+
+\usepackage{tikz}
+\usetikzlibrary{matrix}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{mathtools}
+\usepackage{extarrows}
+\usepackage[new]{old-arrows}
+\usepackage[mathscr]{euscript}
+\usepackage{ stmaryrd }
+\usepackage{tabularx}
+\usepackage{mathrsfs}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{graphicx}
+
+
+
+\makeatletter
+\newcommand{\listintertext}{\@ifstar\listintertext@\listintertext@@}
+\newcommand{\listintertext@}[1]{% \listintertext^*{#1}
+  \hspace^*{-\@totalleftmargin}#1}
+\newcommand{\listintertext@@}[1]{% \listintertext{#1}
+  \hspace{-\leftmargin}#1}
+\makeatother
+
+\newcommand{\rightarrowdbl}{\rightarrow\mathrel{\mkern-14mu}\rightarrow}
+
+\newcommand{\xrightarrowdbl}[2][]{%
+  \xrightarrow[#1]{#2}\mathrel{\mkern-14mu}\rightarrow}
+
+
+
+\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Ob}{Ob}
+\DeclareMathOperator{\Mor}{Mor}
+\DeclareMathOperator{\N}{\mathbb{N}}
+\DeclareMathOperator{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\R}{\mathbb{R}}
+\DeclareMathOperator{\C}{\mathbb{C}}
+\DeclareMathOperator{\Hom}{\text{Hom}}
+\DeclareMathOperator{\colim}{\text{colim}}
+\DeclareMathOperator{\coker}{\text{coker}}
+\DeclareMathOperator{\End}{\text{End}}
+\DeclareMathOperator{\Gal}{\text{Gal}}
+\DeclareMathOperator{\Id}{\text{Id}}
+
+
+
+
+
+
+
+
+\title{UWO Math 9140L: Representation Theory of Finite Groups}
+\author{Yi Zhou}
+\date{August 15, 2022}
+
+
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\theoremstyle{remark}
+\newtheorem*{claim}{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+\def\red#1{|[red]|#1}
+\def\coker{\operatorname{coker}}
+\def\atfield[#1]{\arrow[#1,preaction={draw=white,-,line width=3},nodes={fill=white}]}
+
+
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\newpage
+
+
+\section{Why do we care?}
+Group cohomology is a set of mathematical tools used to study groups using homological algebra, to be more specific cohomology theory. This is analogous to representation theory in the sense that group cohomology looks at group actions of a group $G$ in an associated $G$-module $M$ in order to glean properties about $G$ and $M$. In particular, we are able to compute the set of cohomology groups, from which we can gather information about $G$ and $M$ using techniques from algebraic topology.
+
+
+\section{A Very Brief Introduction to Homological Algebra}
+\subsection{Cochain Complexes and the Cohomology Group}
+Our goal for this is to describe the long exact sequence in cohomology. We first start with the generalization of an exact sequence, to be exact a sequence of abelian group homomorphisms such that the successive maps compose to $0$.
+
+\begin{definition}[Cochain Complex]
+Let $\mathcal{C}$ be a sequence of abelian group homomorphisms: 
+\begin{center}
+$0 \xlongrightarrow[]{} C^0  \xlongrightarrow[]{d^0} C^1  \xlongrightarrow[]{d^1}  \dots  \xlongrightarrow[]{d^{n-2}}  C^{n-1}  \xlongrightarrow[]{d^{n-1}} C^n  \xlongrightarrow[]{d^n} \ldots$
+\end{center}
+If the composition of any two successive maps is zero, ie $d^{n+1} \circ d^n=0$ for all $n$, then we call $\mathcal{C}$ a cochain complex.
+\end{definition}
+
+\begin{definition}[Cocycles and Coboundaries]
+We define the group of $n$-cocycles to be $\ker d^{n}$ and the group of $n$-coboundaries to be $\Ima d^{n-1}$.
+\end{definition}
+
+\begin{definition}[Cohomology Group]
+If $\mathcal{C}$ is a cochain complex as above, the $n$-th cohomology group is defined to be the quotient group $\ker d^{n} / \Ima d^{n-1}$, and we denote it as $H^n(\mathcal{C}) \coloneqq \frac{\ker d^{n}}{\Ima d^{n-1}}$
+\end{definition}
+
+\begin{remark}
+For those of you in algebraic topology last semester or just know algebraic topology, this is dual to the notion of a chain complex, as well as the homology group. In particular, all the arrows are just flipped, subscripts are changed to superscripts, and all other conditions are changed accordingly though are pretty much the same.
+\end{remark}
+
+\begin{remark}
+We can replace each of the $C^n$ with $R$-modules, and the homomorphisms would be $R$-module homomorphisms, and $H^n(\mathcal{C})$ would also be an $R$-module.
+\end{remark}
+
+\begin{proposition}
+If $\mathcal{C}$ is a cochain complex, then it is an exact sequence if and only if its $n$-th cohomology group $H^n(\mathcal{C})=0$ for all $n$. Intuitively, the $n$-th cohomology group measures the failure of exactness of a complex at the $n$-th stage.
+\end{proposition}
+
+\begin{definition}[Homomorphism of Complexes]
+Let $\mathcal{A} = \{A^n\}$ and $\mathcal{B} = \{B^n\}$ be cochain complexes. A homomorphism of complexes $\alpha :  \mathcal{A} \rightarrow \mathcal{B}$ is a set of homomorphisms $\alpha^n : A^n \rightarrow B^n$ such that for every $n$, the following diagram commutes:
+\begin{center}
+\begin{tikzcd}
+\dots \arrow[r] & A^n \arrow[r] \arrow[d, "\alpha^n"] & A^{n+1} \arrow[r] \arrow[d, "\alpha^{n+1}"] & \dots \\
+\dots \arrow[r] & B^n  \arrow[r] & B^{n+1}  \arrow[r] & \dots
+\end{tikzcd}
+\end{center}
+\end{definition}
+
+\begin{proposition}
+A homomorphism $\alpha : \mathcal{A} \rightarrow \mathcal{B}$ of cochain complexes induces group homomorphisms from $H^n(\mathcal{A})$ to $H^n(\mathcal{B})$ for $n \geq 0$ on their respective cohomology group.
+\end{proposition}
+
+\begin{definition}[Short Exact Sequence of Complexes]
+Let $\mathcal{A} = \{A^n\}, \mathcal{B} = \{B^n\}$ and $\mathcal{C} = \{C^n\}$ be cochain complexes. A short exact sequence $0 \xlongrightarrow[]{} \mathcal{A} \xlongrightarrow[]{\alpha} \mathcal{B} \xlongrightarrow[]{\beta} \mathcal{C} \xlongrightarrow[]{} 0$ is a sequence of homomorphisms of complexes such that $0 \xlongrightarrow[]{} A^n \xlongrightarrow[]{\alpha^n} B^n \xlongrightarrow[]{\beta^n} C^n \xlongrightarrow[]{} 0$ is short exact for every $n$. 
+\end{definition}
+
+\subsection{The Long Exact Sequence in Cohomology}
+This leads to the next major theorem:
+\begin{theorem}[Long Exact Sequence in Cohomology]
+Let $0 \xlongrightarrow[]{} \mathcal{A} \xlongrightarrow[]{\alpha} \mathcal{B} \xlongrightarrow[]{\beta} \mathcal{C} \xlongrightarrow[]{}0$ be a short exact sequence of cochain complexes. Then there is a long exact sequence of cohomology groups \[0 \longrightarrow H^0(\mathcal{A}) \longrightarrow H^0(\mathcal{B}) \longrightarrow H^0(\mathcal{C}) \xlongrightarrow[]{\delta^0} H^1(\mathcal{A}) \longrightarrow H^1(\mathcal{B}) \longrightarrow H^1(\mathcal{C}) \xlongrightarrow[]{\delta^1} H^2(\mathcal{A}) \longrightarrow \dots  \] where the maps between cohomology groups are the homomorphisms induced by the $\alpha^n$ and $\beta^n$s, and the maps $\delta^n$ are called connecting homomorphisms.
+\end{theorem}
+
+\begin{corollary}
+If any two of the cochain complexes $\mathcal{A}, \mathcal{B}, \mathcal{C}$ are exact, then so is the third.
+\end{corollary}
+
+
+
+\section{The Cohomology of Groups}
+%%%Start of Sharifi's Notes
+This section follows Romyar Sharifi's notes \textit{Group and Galois Cohomology} \cite{sharifi}.
+\subsection{Group Rings Review}
+Recall the following:
+\begin{definition}[Group Ring]
+A group ring $RG$ of a group $G$ is the set of finite formal sums of group elements with coefficients in $R$. In other words, it is the set \[\left\{ \sum_{g \in G} a_g g \mid a_g \in R \ \forall g \in G, a_g=0 \ \text{for almost all $g$} \right\}\] where addition is given by addition of coefficients and multiplication induced by group law on $G$ and $R$ linearity.
+\end{definition}
+
+\begin{remark}
+We will only be concerned with when $R=\Z$, and we will also refer to $\Z G$-modules as simply $G$-modules.
+\end{remark}
+
+\begin{definition}[Augmentation Map and Augmentation Ideal] 
+The augmentation map is the homomorphism $\varepsilon\left(\sum_{g \in G} a_gg \right) = \sum_{g \in G} a_g$. The augmentation ideal $I_G$ is defined to be the kernel of the augmentation map $\varepsilon$.
+\end{definition}
+
+Recall:
+\begin{remark}
+Giving a $\Z G$-module is equivalent to giving an abelian group $A$ together with a $G$-action on $A$ that is compatible with the structure of $A$ as an abelian group ie a map $G \times A \rightarrow A$ with $(g,a) \mapsto g \cdot a$ satisfying the following properties:
+\begin{enumerate}
+\item{$1\cdot a = a \ \forall a \in A$.}
+\item{$g_1 \cdot (g_2 \cdot a) = (g_1g_2) \cdot a \ \forall a \in A, g_1, g_2 \in G$.}
+\item{$g \cdot(a_1+a_2) = g\cdot a_1+ g \cdot a_2$ for all $a_1, a_2 \in A$, $g \in G$.}
+\end{enumerate}
+
+In addition, a homomorphism $\kappa : A \rightarrow B$ of $RG$-modules is just a homomorphism of abelian groups that satisfy $\kappa(ga)=g \kappa(a)$ for all $a \in A, g \in G$. This is denoted $\Hom_{RG} (A,B)$.
+\end{remark}
+
+\begin{definition}[Trivial $G$-module]
+A $G$-module $A$ is trivial if $g \cdot a =a \ \forall g \in G, a \in A$.
+\end{definition}
+
+\begin{definition}[Group of $G$-Invariants]
+If $A$ is a $G$-module, let $A^G = \{a \in A \mid ga =a \ \forall g \in G\}$ be the elements of $A$ fixed by all the elements in $G$. This is called the group of $G$-invariants, the largest submodule of $A$ fixed by $G$.
+\end{definition}
+
+\begin{definition}[Group of $G$-Coinvariants]
+The group of $G$-coinvariants $A_G$ of $A$ is given by $A_G=A/I_GA$, which is the largest quotient of $A$ fixed by $G$.
+\end{definition}
+
+\begin{example}
+If $A$ is a trivial $G$-module, then $A^G = A$ and $A_G \cong A$.
+\end{example}
+
+
+
+\subsection{Group Cohomology}
+For this section, let $A$ be a $\Z G$-module (or rather a $G$-module).
+
+
+\begin{definition}[Cochain]
+Let $A$ be a $G$-module, and let $n \geq 0$. Then the group of $n$-cochains of $G$ with coefficients in $A$ is the set of functions (not homomorphisms) from $G^n$, the Cartesian product of $n$ copies of $G$ to $A$, ie $C^n(G,A) = \{f : G^n \rightarrow A\}$. These groups, combined with the $n$-th coboundary homomorphism, is defined to be: $d^n=d^n_A : C^n(G, A) \rightarrow C^{n+1}(G,A)$ with the map $d^n(f)(g_0, \ldots, g_n) = g_0 \cdot f(g_1, \ldots, g_n)+ \sum_{i=1}^n (-1)^i f(g_0, \ldots, g_{i-2},  g_{i-1}g_i, g_{i+1}, \ldots, g_n) + (-1)^{n+1} f(g_0, \ldots, g_{n-1})$.
+\end{definition}
+
+\begin{remark}
+$C^0(G, A)$ is taken to be just $A$, as $G^0$ is a singleton set. 
+\end{remark}
+
+\begin{remark}
+We can directly compute that for any $i \geq 0$, $d^{i+1} \circ d^i=0$. In particular, $\mathcal{C} =C^\ast(G,A)= (C^i(G,A), d^i)$ is a cochain complex.
+\end{remark}
+
+\begin{definition}[Cocycles and Coboundaries]
+We call $Z^n(G,A) =\ker d^n$ the group of $n$-cocycles of $G$ with coefficients in $A$ and $B^n(G,A) = \Ima d^{n-1}$ for $n \geq 1$ to be the group of $n$-coboundaries of $G$ with coefficients in $A$ (we set $B^0(G,A)=0$). 
+\end{definition}
+
+\begin{remark}
+As $d^n \circ d^{n-1}=0$ for all $n \geq 1$, we have that $B^n(G,A) \subset Z^n(G,A)$ for all $n \geq 0$, so we can define the cohomology group.
+\end{remark}
+
+\begin{definition}[$n$-th Cohomology Group]
+The $n$-th cohomology group of $G$ with coefficients in $A$ is exactly $H^n(G, A) = Z^n(G,A)/B^n(G,A)$.
+\end{definition}
+
+\begin{remark}
+As mentioned before, the cohomology groups measure how far the cochain complex $C^\ast(G,A)$ is from being exact.
+\end{remark}
+
+
+%%%Dummit and Foote Examples
+\begin{example}
+We give some computations of group cohomologies:
+\begin{enumerate}
+\item{If $f=a \in C^0(G,A)$, we have that $d^0(f)(g) = g \cdot a-a$ and so $\ker d^0$ is the set $\{a \in A \mid g\cdot a = a \ \forall g \in G\}$ ie $Z^0(G,A)= A^G$, so $H^0(G,A) = A^G$ for any group $G$ and $G$-modules $A$.}
+\item{Suppose $G=1$ is the trivial group. Then $G^n=\{(1, \ldots, 1)\}$ is also the trivial group, so $f \in C^n(G,A)$ is completely determined by $f(1,1, \ldots, 1)=a \in A$. Identifying $f=a$ we get $C^n(G,A)= A$ for $n \geq 0$. Then if $f=a \in A$, we have that $d^n(f)(1,1,\ldots, 1) = a+ \sum_{i=1}^n (-1)^i a + (-1)^{n+1} a = \begin{cases} 0 & n \ \text{even} \\ a & n \ \text{odd} \end{cases}$ so $d^n=0$ if $n$ is even and $d^n$ is the identity if $n$ is odd. Therefore, $H^0(1,A) = A^G=A$ and $H^n(1,A)=0$ for all $n \geq 1$.}
+\item{Suppose $G$ is a cyclic group of order $m$ with generator $\sigma$, and let $N = 1+\sigma+\sigma^2+ \ldots + \sigma^{m-1} \in \Z G$. Then $N(\sigma-1)=(\sigma-1)N = \sigma^m-1=0$, so we have a free resolution \[\dots \xrightarrow[]{\sigma-1} \Z G \xrightarrow[]{N} \Z G \xrightarrow[]{\sigma-1} \dots \xrightarrow[]{N} \Z G \xrightarrow[]{\sigma-1} \Z G \xrightarrow[]{\varepsilon} \Z \rightarrow 0 \] where $\varepsilon$ is the augmentation map. Taking $\Z G$-module homomorphisms from the terms of this resolution to $A$ (replacing the first term by $0$) and using the identification $\Hom_{\Z G}(\Z G, A)=A$ gives the cochain complex \[0 \rightarrow A \xrightarrow[]{\sigma-1} A \xrightarrow[]{N} A \xrightarrow[]{\sigma-1} A \xrightarrow[]{N} \dots\] and its cohomology groups are exactly \[H^0(G,A) = A^G\] and $H^n(G,A) = \begin{cases} A^G/NA & n \ \text{is even}, n \geq 2 \\ _N A/(\sigma-1)A & n \ \text{is odd}, n \geq 1 \end{cases}$ where $_NA = \{a \in A \mid Na=0\}$ is the subgroup of $A$ annihilated by $N$, since the kernel of multiplication by $\sigma-1$ is $A^G$.
+
+In particular, if $G=\langle \sigma \rangle$ acts trivially on $A$, then $N \cdot a = ma$ so in this case $H^0(G,A)=A$ with $H^n(G,A)=A/mA$ for even $n \geq 2$, and $H^n(G,A) = {}_m A$, the elements of $A$ of order dividing $m$, for odd $n \geq 1$. If $m=1$, we get the previous example.}
+\end{enumerate}
+\end{example}
+%%%
+
+
+\begin{proposition}
+\begin{enumerate}
+\item{The group $H^0(G,A)$ is equal to $A^G$, the group of $G$-invariants of $A$.}
+\item{$Z^1(G,A) = \{f: G \rightarrow A \mid f(gh)=gf(h)+f(g) \ \forall g,h \in G\}$ and $B^1(G,A)$ is the subgroup of $f: G \rightarrow A$ for which there exists $a \in A$ such that $f(g)=ga-a$ for all $g \in G$.}
+\item{If $A$ is a trivial $G$-module, then $H^1(G,A) = \Hom(G,A)$.}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For $1.$, note that if $a \in A$, then $d^0(a)(g) = ga-a$ for $g \in G$ so $\ker d^0=A^G$. 2. is just a rewriting of the definition, and 3. follows immediately, as the definition of $Z^1(G,A)$ reduces to $\Hom(G,A)$ and $B^1(G,A)$ is obviously $(0)$ in this case.
+\end{proof}
+
+
+\subsection{The Long Exact Sequence in Group Cohomology}
+
+\begin{lemma}
+If $\alpha: A \rightarrow B$ is a $G$-module homomorphism, then for each $n \geq 0$, there is an induced homomorphism of groups \[\alpha^n : C^n(G, A) \rightarrow C^n(G, B)\] taking $f$ to $\alpha \circ f$ and compatible with the differentials in the sense that $d^n_B \circ \alpha^n = \alpha^{n+1} \circ d^n_A$.
+\end{lemma}
+\begin{proof}
+It suffices to check compatibility. Indeed, note that $d^n(\alpha \circ f) (g_0, g_1, \ldots, g_n) = g_0\alpha \circ f(g_1, \ldots, g_n) + \sum_{i=1}^n (-1)^i \alpha \circ f(g_0, \ldots, g_{i-2}, g_{i-1}g_i, g_{i+1}, \ldots, g_n)+ (-1)^{n+1} \alpha \circ f(g_0, \ldots, g_{n-1}) = \alpha(d^n(f)(g_0, g_1, \ldots, g_n))$ as $\alpha$ is a $G$-module homomorphism.
+\end{proof}
+
+\begin{remark}
+In particular, $\alpha: A \rightarrow B$ induces a morphism of complexes $\alpha^\ast : C^\ast(G, A) \rightarrow C^\ast(G,B)$. This gives the following corollary:
+\end{remark}
+
+\begin{corollary}
+A $G$-module homomorphism $\alpha: A \rightarrow B$ induces maps $\alpha^\ast : H^n(G,A) \rightarrow H^n(G,B)$ on cohomology.
+\end{corollary}
+
+We need the following fact about morphisms on chain complexes:
+\begin{lemma}
+Suppose that \[0 \longrightarrow A \xlongrightarrow[]{\iota} B \xlongrightarrow[]{\pi} C \longrightarrow 0\] is a short exact sequence of $G$-modules. Then the sequence \[0 \xlongrightarrow[]{} C^n(G,A) \xlongrightarrow[]{\iota^n} C^n(G,B) \xlongrightarrow[]{\pi^n} C^n(G,C) \xlongrightarrow[]{} 0\] is exact.
+\end{lemma}
+\begin{proof}
+Let $f \in C^n(G,A)$ and suppose $\iota \circ f = 0$. Since $\iota$ is injective, $f=0$ so $\iota^n$ is injective. As $\pi \circ \iota =0 $, the same is true for maps on cochains. Now suppose that $f' \in C^n(G,B)$ is such that $\pi \circ f' = 0$. Define $f \in C^n(G,A)$ by letting $f(g_1, \ldots, g_n) \in A$ be the unique element such that $\iota(f(g_1, \ldots, g_n)) = f'(g_1, \ldots, g_n)$, which we have as $\Ima \iota = \ker \pi$ as our sequence is exact. So $\Ima \iota^n = \ker \pi^n$. Finally, let $f'' \in C^n(G,C)$. As $\pi$ is surjective, we may define $f' \in C^n(G,B)$ by taking $f'(g_1, \ldots, g_n)$ to be any element with $\pi(f'(g_1, \ldots, g_n)) = f''(g_1, \ldots, g_n)$, so $\pi^n$ is surjective.
+\end{proof}
+
+We now prove the important main theorem of the section:
+\begin{theorem}[Long Exact Sequence of Cohomology]
+Suppose that \[0 \xlongrightarrow[]{} A  \xlongrightarrow[]{\iota} B  \xlongrightarrow[]{\pi} C  \xlongrightarrow[]{} 0\] is a short exact sequence of $G$-modules. Then there is a long exact sequence of abelian groups \[0  \xlongrightarrow[]{} H^0(G,A)  \xlongrightarrow[]{\iota^\ast} H^0(G,B)  \xlongrightarrow[]{\pi^\ast} H^0(G,C)  \xlongrightarrow[]{\delta^0} H^1(G, A)  \xlongrightarrow[]{} \dots\] Moreover, this construction is natural in the sense that any morphism 
+\begin{center}
+\begin{tikzcd}
+0 \rar & A \arrow[r, "\iota"] \arrow[d, "\alpha"] & B \arrow[r, "\pi"] \arrow[d, "\beta"] & C \arrow[r] \arrow[d, "\gamma"]& 0 \\
+0 \rar & A' \arrow[r, "\iota'"] & B' \arrow[r, "\pi'"] & C' \arrow[r] & 0
+\end{tikzcd}
+\end{center}
+gives rise to a morphism of long exact sequences given by the following commutative diagram:
+\begin{center}
+\begin{tikzcd}
+\dots \arrow[r] & H^n(G,A) \arrow[r, "\iota^\ast"] \arrow[d, "\alpha^\ast"] & H^n(G,B) \arrow[r, "\pi^\ast"] \arrow[d, "\beta^\ast"] & H^n(G, C) \arrow[r, "\delta^n"] \arrow[d, "\gamma^\ast"] & H^{n+1} (G,A) \arrow[r] \arrow[d, "\alpha^\ast"] & \dots \\
+\dots \arrow[r] & H^n(G, A') \arrow[r, "(\iota')^\ast"]& H^n(G,B') \arrow[r, "(\pi')^\ast"] & H^n(G, C') \arrow[r, "\delta'^n"] & H^{n+1} (G, A') \arrow[r] & \dots
+\end{tikzcd}
+\end{center}
+\end{theorem}
+\begin{proof}
+Before we prove this, we will need the Snake lemma, which states:
+\begin{lemma}[Snake Lemma]
+Given the following commutative diagram of abelian groups
+\begin{center}
+\begin{tikzcd}
+& A \arrow[r,"f"] \dar["a"] & B \rar["g"] \dar["b"] & C \rar \dar["c"]& 0 \\
+0 \rar & A' \rar["f'"] & B' \rar["g'"] & C'
+\end{tikzcd}
+\end{center}
+where the rows are exact sequences. Then there is an exact sequence relating the kernels and cokernels of $a,b,c$: \[\ker a \longrightarrow \ker b \longrightarrow \ker c \xlongrightarrow[]{d} \coker a \longrightarrow \coker b \rightarrow \coker c\] where $d$ is the connecting homomorphism. (Cokernel is defined to be given a map $f: X \rightarrow Y$, then $\coker f \coloneqq Y / \Ima f$.)
+\end{lemma}
+\begin{proof}
+Watch the movie \textit{It's My Turn} (1980). It has an accurate proof of the Snake Lemma. 
+
+The name of the snake lemma comes from the following expansion of the diagram:
+\begin{center}
+\begin{tikzcd}
+& \ker a \dar \rar & \ker b \dar \rar & \ker c \dar \arrow[ddd, phantom, ""{coordinate, name=Z}] \arrow[dddll,
+    "\qquad\delta",
+    rounded corners,
+    to path={ -- ([xshift=2ex]\tikztostart.east)
+              |- (Z) [near end]\tikztonodes
+              -| ([xshift=-2ex]\tikztotarget.west)
+              -- (\tikztotarget)}] & {}\\
+& A \arrow[r,"f"] \atfield[d,"a"] & B \rar["g"]\atfield[d,"b"] & C \atfield[d,"c"] \rar & 0 \\
+0 \rar & A'  \dar\rar["f'"] & B' \dar \rar["g'"] & C' \dar\\
+& \coker a \rar & \coker b \rar & \coker c
+\end{tikzcd}
+\end{center}
+\end{proof}
+First consider the diagrams 
+\begin{center}
+\begin{tikzcd}
+0 \rar & C^j(G,A) \rar["\iota"] \dar["d_A^j"] & C^j(G,B) \rar["\pi"] \dar["d_B^j"] & C^j(G,C) \rar \dar["d_C^j"] & 0 \\ 
+0 \rar & C^{j+1}(G,A) \arrow[r, "\iota"] & C^{j+1}(G,B) \rar["\pi"] & C^{j+1} (G,C) \rar & 0
+\end{tikzcd}
+\end{center} for $j \geq 0$. Then by the previous lemma, the exact sequences of cokernels for $j=i-1$ and kernels for $j=i+1$ can be placed in a second diagram: 
+\begin{center}
+\begin{tikzcd}
+  & \frac{C^i(G,A)}{B^i(G,A)} \rar["\iota"] \dar["d_A^i"] & \frac{C^i(G,B)}{B^i(G,B)} \rar["\pi"] \dar["d_B^i"] & \frac{C^i(G,C)}{B^i(G,C)} \rar \dar["d_C^i"] & 0 \\ 
+0 \rar & Z^{i+1}(G,A) \arrow[r, "\iota"] & Z^{i+1}(G,B) \rar["\pi"] & Z^{i+1} (G,C)  & 
+\end{tikzcd}
+\end{center}
+and remember that $B^0(G, A)=0$ for $i=0$. We now apply Snake Lemma of the above diagram to get the exact sequence \[H^i(G,A) \xlongrightarrow[]{\iota^\ast} H^i(G,B)  \xlongrightarrow[]{\pi^\ast} H^i(G,C)  \xlongrightarrow[]{\delta^i} H^{i+1}(G, A)  \xlongrightarrow[]{\iota^\ast} H^{i+1}(G,B)  \xlongrightarrow[]{\pi^\ast} H^{i+1}(G,C)\] where $\delta^i$ is called the connecting homomorphism. As exactness of $0 \longrightarrow H^0(G,A) \longrightarrow H^0(G,B)$ is trivial, splicing these sequences together gives the long exact sequence in cohomology.
+
+We still need to prove existence of connecting homomorphism and naturalness. Both will be left as an exercise to the watcher.
+\end{proof}
+%%%End of Sharifi's Notes
+
+
+
+
+
+\section{A bit more on Homological Algebra - Ext and Tor}
+\subsection{Homomorphisms and the Groups $\text{Ext}_R^n(A,B)$}
+Recall from module theory the following proposition:
+\begin{proposition}
+Given a ring $R$ and $R$-modules $L, M, N$ and a short exact sequence \[0 \xlongrightarrow[]{} L \xlongrightarrow[]{\psi} M \xlongrightarrow[]{\varphi} N \xlongrightarrow[]{} 0 \] this gives rise to an exact sequence of abelian groups \[0 \xlongrightarrow[]{} \Hom_R(N,D) \xlongrightarrow[]{\varphi'} \Hom_R(M,D) \xlongrightarrow[]{\psi'} \Hom_R(L,D)\] for any $R$-module $D$ and that the homomorphism $\psi'$ is in general not surjective so this sequence can't always be extended to a short exact sequence.
+\end{proposition}
+
+\begin{definition}[Resolution]
+Let $A$ be any $R$-module. A resolution of $A$ is an exact sequence \[\dots \xlongrightarrow[]{} E_n  \xlongrightarrow[]{d_n} E_{n-1}  \xlongrightarrow[]{d_{n-1}}  \dots  \xlongrightarrow[]{d_1} E_0  \xlongrightarrow[]{\varepsilon} A \longrightarrow 0 \] such that each $E_i$ is an $R$-module. The maps $d_i$ are called boundary maps, and the $\varepsilon$ is the augmentation map.
+\end{definition}
+
+\begin{definition}[Projective Resolution]
+Let $A$ be any $R$-module. A projective resolution of $A$ is an exact sequence \[\dots \xlongrightarrow[]{} P_n  \xlongrightarrow[]{d_n} P_{n-1}  \xlongrightarrow[]{d_{n-1}}  \dots  \xlongrightarrow[]{d_1} P_0  \xlongrightarrow[]{\varepsilon}A \longrightarrow 0 \] such that each $P_i$ is a projective $R$-module (recall that an $R$-module $P$ is projective if and only if for every surjective module homomorphism $f: N \twoheadrightarrow M$ and every module homomorphism $g: P \rightarrow M$, there exists a module homomorphism $h: P \rightarrow N$ such that $f \circ h=g$. The lifting is not necessarily unique. This can be encapsulated in the following commutative diagram:
+\begin{center}
+\begin{tikzcd}
+ & N \dar[twoheadrightarrow, "f"]\\
+P \rar["g"] \arrow[ur, dotted, "h"] & M
+\end{tikzcd}
+\end{center})
+\end{definition}
+
+\begin{proposition}
+Every $R$-module has a projective resolution. 
+\end{proposition}
+\begin{proof}
+Let $P_0$ be any free (so projective) $R$-module on a set of generators of $A$ and define an $R$-module homomorphism $\varepsilon$ from $P_0$ onto $A$ (such a thing exists by Dummit and Foote \cite[Theorem 10.6]{df}). This begins the resolution $\varepsilon : P_0 \rightarrow A \rightarrow 0$, and surjectivity of $\varepsilon$ ensures the sequence is exact. Now let $K_0 = \ker \varepsilon$ and $P_1$ be any free module mapping onto the submodule $K_0$ of $P_0$, and this gives the second stage $P_1 \rightarrow P_0 \rightarrow A$ which by construction is also exact. We can continue this way to find $P_n$ and that maps surjectively onto $\ker d_{n-1}$ of $P_{n-1}$, so we get a free resolution of $A$.
+\end{proof}
+
+\begin{remark}
+In general, a projective resolution is infinite in length, but if $A$ is projective, then it has a finite projective resolution $0 \rightarrow A \xrightarrow[]{\text{id}} A \rightarrow 0$ the identity map.
+\end{remark}
+
+\begin{remark}
+Given the projective resolution given in the definition, we can form a related sequence by taking homomorphisms of each of the terms into $D$ (it reverses the arrows) to get the following sequence: \[0 \xlongrightarrow[]{} \Hom_R(A, D) \xlongrightarrow[]{\varepsilon^\ast} \Hom_R(P_0, D) \xlongrightarrow[]{d_1^\ast}  \Hom_R(P_1, D) \xlongrightarrow[]{d_2^\ast}\dots\]
+This sequence is not necessarily exact, but is a cochain complex (part of proof of Theorem 33 in section 10.5 from Dummit and Foote \cite[\S 10.5, Theorem 33]{df}). The cohomology groups of this sequence have a special name.
+\end{remark}
+
+\begin{definition}[]
+Let $A$ and $D$ be $R$-modules. For any projective resolution of $A$ as in the definition, let $d_n^\ast: \Hom_R(P_{n-1}, D) \rightarrow \Hom_R(P_n, D)$ for all $n \geq 1$ as in the remark. Define $\text{Ext}_R^n(A,D) \coloneqq \frac{\ker d_{n+1}^\ast}{\Ima d_n^\ast}$ where $\text{Ext}_R^0 (A,D) = \ker d_1^\ast$. The group $\text{Ext}_R^n(A,D)$ is called the $n$-th cohomology group derived from the functor $\Hom_R(\underline{\phantom{a}}, D)$. When $R=\Z$, we just write $\text{Ext}^n(A,D)$. 
+\end{definition}
+
+\begin{remark}
+Note that $\text{Ext}_R^n(A,D)$ are exactly the cohomology groups of the cochain complex in the above remark when we replace $\Hom_R(A,D)$ with $0$.
+\end{remark}
+
+\begin{proposition}
+For any $R$-module $A$, we have $\text{Ext}_R^0 (A,D) \cong \Hom_R(A,D)$.
+\end{proposition}
+
+\begin{example}
+If $R=\Z$ and $A= \Z /m\Z$ for some $m \geq 2$. We have that $\text{Ext}_{\Z}^0(\Z/m\Z,D) \cong \Hom_{\Z}(\Z/m\Z, D)$ so is isomorphic to $_mD \coloneqq \{d \in D \mid md=0\}$, the elements of $D$ that have order dividing $m$. It has simple projective resolution $0 \rightarrow \Z \xrightarrow[]{m} \Z \rightarrow \Z/m\Z \rightarrow 0$ given by multiplication by $m$ on $\Z$. The Hom functor into a fixed $\Z$-module $D$ gives the cochain complex \[0 \longrightarrow \Hom_{\Z}(\Z/m\Z, D)\longrightarrow \Hom_{\Z}(\Z, D) \xlongrightarrow[]{m^\ast} \Hom_{\Z}(\Z, D) \longrightarrow 0\] We have that $D \cong \Hom_{\Z}(\Z, D)$ and a quick computation shows $\text{Ext}_{\Z}^1(\Z/m\Z, D) \cong D/mD$ and $\text{Ext}_{\Z}^n(\Z/m\Z, D)=0$ for $n \geq 2$.
+\end{example}
+
+\begin{remark}
+We want to show that the cohomology groups $\text{Ext}_R^n(A,D)$ are independent of the choice of projective resolution of $A$. 
+\end{remark}
+
+\begin{proposition}
+Let $f: A \rightarrow A'$ be any homomorphism of $R$-modules and take projective resolutions of $A$ and $A'$. Then for each $n \geq 0$ there is a lift $f_n$ such that given $\{(P_n, d_n)\}$ and $\{(P_n', d_n')\}$ projective resolutions of $A$ and $A'$, the following diagram commutes:
+\begin{center}
+\begin{tikzcd}
+\dots \rar["d_2"] & P_1 \rar["d_1"] \dar["f_1"] & P_0 \rar["\varepsilon"] \dar["f_0"] &  A \rar \dar["f"] & 0 \\
+\dots  \rar["d_2'"] & P_1' \rar["d_1'"] &  P_0' \rar["\varepsilon'"] &  A' \rar & 0
+\end{tikzcd}
+\end{center}
+\end{proposition}
+\begin{proof}
+Dummit and Foote \cite[p.~781]{df}.
+\end{proof}
+
+\begin{remark}
+The above commutative diagram implies that the induced diagram 
+\begin{center}
+\begin{tikzcd}
+0 \rar & \Hom_R(A,D) \rar & \Hom_R(P_0,D) \rar & \Hom_R(P_1,D) \rar & \dots\\
+0 \rar & \Hom_R(A',D) \rar \arrow[u,"f"] & \Hom_R(P_0',D) \rar \arrow[u,"f_0"] & \Hom_R(P_1',D) \rar \arrow[u,"f_1"] & \dots 
+\end{tikzcd}
+\end{center}
+is also commutative, and the two rows are cochain complexes so this is a morphism of cochain complexes. Thus, we have an induced map on their cohomology groups.
+\end{remark}
+
+\begin{proposition}
+Let $f: A \rightarrow A'$ be a homomorphism of $R$-modules and take projective resolutions of $A$ and $A'$. Then for each $n$ there is an induced group homomorphism $\varphi_n : \text{Ext}_R^n(A',D) \rightarrow \text{Ext}_R^n(A,D)$ on the cohomology groups obtained via these resolutions, and the maps $\varphi_n$ depend only on $f$, not on the choice of lifts $f_n$.
+\end{proposition}
+\begin{proof}
+Dummit and Foote \cite[p.~782]{df}.
+\end{proof}
+
+\begin{theorem}
+The groups $\text{Ext}^n_R(A,D)$ depend only on $A$ and $D$. In other words, they are independent of the choice of projective resolution of $A$.
+\end{theorem}
+\begin{proof}
+In the above proposition, take $A'=A$ and $f: A \rightarrow A'$ the identity. We then show the maps $\varphi_n: \text{Ext}_R^n(A', D) \rightarrow \text{Ext}_R^n(A,D)$ are isomorphisms.
+\end{proof}
+
+\begin{remark}
+For those who know category theory, this shows that $\text{Ext}_R^n(\underline{\phantom{a}}, D)$ is a contravariant functor from the category of $R$-modules to the category of abelian groups.
+\end{remark}
+
+\begin{theorem}
+Let $0 \longrightarrow L \longrightarrow M \longrightarrow N \longrightarrow 0$ be a short exact sequence of $R$-modules. Then there is a long exact sequence of abelian groups 
+\begin{multline*}
+0 \xlongrightarrow[]{} \Hom_R(N,D) \xlongrightarrow[]{} \Hom_R(M,D) \xlongrightarrow[]{} \Hom_R(L,D) \xlongrightarrow[]{\delta^0} \\  \text{Ext}_R^1(N,D) \xlongrightarrow[]{} \text{Ext}_R^1(M,D) \xlongrightarrow[]{} \text{Ext}_R^1(L,D) \xlongrightarrow[]{\delta^1}  \text{Ext}_R^2(N,D) \xlongrightarrow[]{}\dots
+\end{multline*}
+ where $\delta^n$ are connecting homomorphisms.
+\end{theorem}
+\begin{proof}
+The proof depends on the idea of simultaneous projective resolution of the short exact sequence, which I will not talk about due to time constraints. This is defined, and the proof is given in Dummit and Foote \cite[pp.~783--784]{df}.
+\end{proof}
+
+\begin{remark}
+For a fixed $R$-module $D$, the above theorem essentially explains what happens to the short exact sequence $0 \rightarrow L \rightarrow M \rightarrow N \rightarrow 0$ on the right after applying the left exact functor $\Hom_R(\underline{\phantom{a}}, D)$, and is why the contravariant functors $\text{Ext}_R^n(\underline{\phantom{a}}, D)$ are called the right derived functors for the functor $\Hom_R(\underline{\phantom{a}}, D)$.
+\end{remark}
+
+
+
+\begin{remark}
+There is also the notion of instead applying to a short exact sequence the left exact functor $\Hom_R(D, \underline{\phantom{a}})$, taking the homomorphisms from $D$ rather than into $D$. In particular, we get that the same $\text{Ext}_R$ groups define the covariant right derived functors for $\Hom_R(D, \underline{\phantom{a}})$ as well by the following theorem:
+\end{remark}
+
+\begin{theorem}
+Let $0 \longrightarrow L \longrightarrow M \longrightarrow N \longrightarrow 0$ be a short exact sequence of $R$-modules. Then there is a long exact sequence of abelian groups 
+\begin{multline*}
+0 \xlongrightarrow[]{} \Hom_R(D,L) \xlongrightarrow[]{} \Hom_R(D,M) \xlongrightarrow[]{} \Hom_R(D,N) \xlongrightarrow[]{\delta^0}  \\  \text{Ext}_R^1(D,L) \xlongrightarrow[]{} \text{Ext}_R^1(D,M) \xlongrightarrow[]{} \text{Ext}_R^1(D,N) \xlongrightarrow[]{\delta^1}  \text{Ext}_R^2(D,L) \xlongrightarrow[]{}\dots
+\end{multline*}
+ where $\delta^n$ are connecting homomorphisms.
+\end{theorem}
+
+
+
+\subsection{Tensor Products and the Groups $\text{Tor}_n^R(A,B)$}
+\begin{remark}
+The cohomology groups $\text{Ext}_R^n(A,B)$ determine what happens to short exact sequences on the right after applying the left exact functors $\Hom_R(D, \underline{\phantom{a}})$ and $\Hom_R(\underline{\phantom{a}},D)$. There is a similar behaviour of short exact sequences on the left after applying the right exact functor $D \otimes_R \underline{\phantom{a}}$ or $\underline{\phantom{a}} \otimes_R D$, and the analogous construction gives what are called the Tor homology groups (name comes from the relation to torsion submodules). This idea is dual to the theory for $\text{Ext}_R$, though for the purposes of the presentation will not talk about anymore.
+\end{remark}
+
+
+
+
+\section{Some Theorems and Applications of Group Cohomology}
+\subsection{Dimension Shifting and Shapiro's Lemma}
+\begin{remark}
+One of the uses of the long exact sequence is a technique called dimension shifting, which allows us to analyze the cohomology group $H^{n+1}(G,A)$ of dimension $n+1$ for $A$ by instead considering a cohomology group of dimension $n$ of a different $G$-module. This technique is based on finding a $G$-module almost all of whose cohomology groups are zero. Such modules are given a name:
+\end{remark}
+
+\begin{definition}[Cohomologically Trivial Module]
+A $G$-module $M$ is called cohomologically trivial for $G$ if $H^n(G,M)=0$ for all $n \geq 1$.
+\end{definition}
+
+\begin{corollary}[Dimension Shifting]
+Suppose $0 \rightarrow A \rightarrow M \rightarrow C \rightarrow 0$ is a short exact sequence of $G$-modules and that $M$ is cohomologically trivial for $G$. Then there is an exact sequence \[0 \rightarrow A^G \rightarrow M^G \rightarrow C^G \rightarrow H^1(G,A) \rightarrow 0\] and $H^{n+1}(G,A) \cong H^n(G,C)$ for all $n \geq 1$.
+\end{corollary}
+\begin{proof}
+Direct application of the long exact sequence.
+\end{proof}
+
+
+
+\begin{definition}[Induced $G$-module]
+If $H$ is a subgroup of $G$ and $A$ is an $H$-module, define the induced $G$-module $M_H^G(A)$ to be $\Hom_{\Z H} (\Z G, A)$. In other words, $M_H^G(A)$ is the set of maps $f$ from $G$ to $A$ satisfying $f(hx) = hf(x)$ for every $x \in G$ and $h \in H$.
+\end{definition}
+
+\begin{remark}
+One of the important properties of the $G$-module $M_H^G(A)$ induced from the $H$-module $A$ is that its cohomology with respect to $G$ is the same as the cohomology of $A$ with respect to $H$:
+\end{remark}
+
+\begin{proposition}[Shapiro's Lemma]
+For any subgroup $H$ of $G$ and any $H$-module $A$, we have $H^n(G, M_H^G(A)) \cong H^n(H,A)$ for all $n \geq 0$.
+\end{proposition}
+\begin{proof}
+Let $\dots \rightarrow P_n \rightarrow \dots \rightarrow P_0 \rightarrow \Z \rightarrow 0$ be a $G$-projective resolution of $\Z$. The cohomology groups $H^n(G, M_H^G(A))$ are computed by taking homomorphisms from this resolution into $M_H^G(A) = \Hom_{\Z H} (\Z G, A)$. As $\Z G$ is a free $\Z H$-module, it follows that this $G$-module resolution is also a resolution of $\Z$ by projective $H$-modules, hence by taking homomorphisms into $A$, the same resolution may be used to compute the cohomology groups $H^n(H,A)$. To see that these two collections of cohomology groups are isomorphic, we use the natural isomorphism of abelian groups $\Phi: \Hom_{\Z G} (P_n , \Hom_{\Z H} (\Z G, A)) \cong \Hom_{\Z H}(P_n, A)$ given by $\Phi(f)(p) = f(p)(1)$ for all $f \in \Hom_{\Z G} (P_n, \Hom_{\Z H} (\Z G, A))$ and $p \in P_n$. The inverse isomorphism is defined by taking $\Psi(f')(p)$ to be the map from $\Z G$ to $A$ that takes $g \in G$ to the element $f'(gp)$ in $A$ for all $f' \in \Hom_{\Z H}(P_n, A)$ and $p \in P_n$ ie $(\Psi(f')(p))(g) = f'(gp)$. Note this is well defined as $P_n$ is a $G$-module (these maps are a special case of an Adjoint Associativity Theorem). Since these isomorphisms commute with cochain maps, they induce isomorphisms on the corresponding cohomology groups, ie $H^n(G, M_H^G(A)) \cong H^n(H, A)$ as required.
+\end{proof}
+
+\begin{corollary}
+For any $G$-module $A$, the module $M_1^G(A)$ is cohomologically trivial for $G$ ie $H^n(G, M_1^G(A))=0$ for all $n \geq 1$.
+\end{corollary}
+\begin{proof}
+This follows from the proposition applied with $H=1$ with the computation of the cohomology of the trivial group.
+\end{proof}
+
+
+
+\subsection{Galois Cohomology}
+\begin{remark}[Galois Cohomology]
+A very important application of group cohomology is when the group $G$ is the Galois group of the field extension $K/F$, and uses some of the techniques and ideas I mentioned in order to study them. Due to time constraints, I will not say much about this, but this field of study even has a name, Galois cohomology. In particular, Galois cohomology accounts for the way in which taking Galois invariant elements fails to be an exact functor.
+\end{remark}
+
+
+
+\newpage
+\begin{thebibliography}{9}
+
+\bibitem{sharifi}
+R. Sharifi, \emph{Group and Galois Cohomology}, lecture notes,
+\url{https://www.math.ucla.edu/~sharifi/notes/groupcoh.pdf}.
+
+\bibitem{df}
+D.~S. Dummit and R.~M. Foote, \emph{Abstract Algebra}, 3rd ed., John Wiley \& Sons, 2004.
+
+\bibitem{wiki}
+Wikipedia, \emph{Group cohomology},
+\url{https://en.wikipedia.org/wiki/Group_cohomology}.
+
+\bibitem{nlab}
+nLab, \emph{group cohomology},
+\url{https://ncatlab.org/nlab/show/group+cohomology}.
+
+\end{thebibliography}
+
+
+
+
+
+
+
+
+
+\end{document}
